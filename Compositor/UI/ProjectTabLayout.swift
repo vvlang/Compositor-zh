@@ -25,8 +25,17 @@ struct ProjectTabOverflow: Equatable {
     var contentWidth: CGFloat { visible.last.map { $0.x + $0.width } ?? pill.map { $0.x + $0.width } ?? 0 }
 }
 
-/// "N more tabs", singular for one.
+/// The overflow pill's label: "1 more tab", or "N more tabs" for the rest.
+///
+/// 单复数是**键**的性质，不是译文的性质：中文这里没有单复数（两种都是
+/// 「还有 N 个标签页」），所以测试查的是键，不是显示值——显示值跟着系统语言走。
 func projectTabOverflowLabel(for hiddenCount: Int) -> String {
+    hiddenCount == 1 ? L10n.string("1 more tab") : L10n.string("\(hiddenCount) more tabs")
+}
+
+/// The English key behind the label. The singular/plural split lives here, so it survives
+/// into a language that has no plural for this word.
+func projectTabOverflowKey(for hiddenCount: Int) -> String {
     hiddenCount == 1 ? "1 more tab" : "\(hiddenCount) more tabs"
 }
 

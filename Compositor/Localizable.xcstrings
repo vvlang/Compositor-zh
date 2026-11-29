@@ -56,6 +56,28 @@
         }
       }
     },
+    "%@ frame": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 帧"
+          }
+        }
+      }
+    },
+    "%@ frames": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 帧"
+          }
+        }
+      }
+    },
     "%@ is assigned to both %@ and %@.": {
       "extractionState": "extracted",
       "localizations": {
@@ -74,6 +96,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 是 macOS 保留的按键。"
+          }
+        }
+      }
+    },
+    "%@ more tabs": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还有 %@ 个标签页"
           }
         }
       }
@@ -133,6 +166,17 @@
         }
       }
     },
+    "%@ · %@ s": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ 秒"
+          }
+        }
+      }
+    },
     "%@ · Original": {
       "extractionState": "extracted",
       "localizations": {
@@ -140,6 +184,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · 原图"
+          }
+        }
+      }
+    },
+    "%@ × %@ in at %@ DPI": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ × %@ 英寸，%@ DPI"
           }
         }
       }
@@ -184,6 +239,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@°  %@"
+          }
+        }
+      }
+    },
+    "1 frame · Still canvas": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 帧 · 静态画布"
+          }
+        }
+      }
+    },
+    "1 more tab": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还有 1 个标签页"
           }
         }
       }
@@ -239,6 +316,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "5 × 5 平均"
+          }
+        }
+      }
+    },
+    "A little stronger than Version 1. The sliders below still fall well short of the current look.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比版本 1 稍强一些。下面的滑块仍与当前效果相差甚远。"
           }
         }
       }
@@ -2179,6 +2267,17 @@
         }
       }
     },
+    "Close to the current process, with slightly softer primary and shadow shifts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与当前流程接近，原色和阴影的偏移略为柔和。"
+          }
+        }
+      }
+    },
     "Color": {
       "extractionState": "manual",
       "localizations": {
@@ -2890,6 +2989,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "当前颜色"
+          }
+        }
+      }
+    },
+    "Current default. The calibration sliders below apply at full strength.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前默认。下面的校准滑块以全强度生效。"
           }
         }
       }
@@ -4093,6 +4203,17 @@
         }
       }
     },
+    "Earliest response. Hue, saturation, and shadow tint move about half as far as Version 6.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最早的响应。色相、饱和度和阴影色调的移动幅度约为版本 6 的一半。"
+          }
+        }
+      }
+    },
     "Edge": {
       "extractionState": "manual",
       "localizations": {
@@ -4705,6 +4826,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "完成文字编辑"
+          }
+        }
+      }
+    },
+    "Firmer color than Version 2. Primary shifts stay gentler than the current process.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "色彩比版本 2 更沉稳。原色偏移仍比当前流程更柔和。"
           }
         }
       }
@@ -9010,6 +9142,17 @@
         }
       }
     },
+    "Open “%@?”": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开“%@”？"
+          }
+        }
+      }
+    },
     "Optics": {
       "extractionState": "manual",
       "localizations": {
@@ -10535,6 +10678,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "分辨率"
+          }
+        }
+      }
+    },
+    "Resolution: 72 for screens, 300 for print. Click to switch.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分辨率：屏幕用 72，印刷用 300。点击切换。"
+          }
+        }
+      }
+    },
+    "Resolution: 72 for screens, 300 for print. Click to switch. %@": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分辨率：屏幕用 72，印刷用 300。点击切换。%@"
           }
         }
       }
@@ -12405,6 +12570,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "纹理"
+          }
+        }
+      }
+    },
+    "The 2012 response. Calibration reaches most of the strength used by Version 6.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2012 年的响应。校准达到版本 6 所用强度的大部分。"
           }
         }
       }

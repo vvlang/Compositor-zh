@@ -43,9 +43,10 @@ struct ProjectTabLayoutTests {
     }
 
     @Test func overflowLabelIsSingularForOneTab() {
-        #expect(projectTabOverflowLabel(for: 1) == "1 more tab")
-        #expect(projectTabOverflowLabel(for: 2) == "2 more tabs")
-        #expect(projectTabOverflowLabel(for: 11) == "11 more tabs")
+        // 查的是英文键，不是显示值：显示值跟着系统语言走（中文这里也没有单复数之分）。
+        #expect(projectTabOverflowKey(for: 1) == "1 more tab")
+        #expect(projectTabOverflowKey(for: 2) == "2 more tabs")
+        #expect(projectTabOverflowKey(for: 11) == "11 more tabs")
     }
 
     @Test func unmeasuredWidthShowsEverythingRatherThanGuessing() {

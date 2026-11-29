@@ -457,6 +457,30 @@ dc2ddca  catch the strings the first pass missed
      上游把类型名挪到上一行之后排除就失效了。现在改成认 `Text(verbatim:)` 这个显式 opt-out——
      作者明写「这句不翻」比按类型名排除更不容易失效。
 
+  这轮还挖出几类**与上游无关、一直存在**的漏洞，症状都是「中文界面里冒出英文」：
+
+  - **枚举的 rawValue 从没补录**：`case sharpen = "Sharpen"` 里的 "Sharpen" 提取器看不见，
+    只靠 `curated.json` 补录。漏补的一共有 12 个——Sharpen、Reduce Noise、Rim Light、
+    Volumetric Light、Alpha，以及 Camera Raw 面板的六个小节标题（颜色分级、颜色混合器、
+    效果、光学、几何、校准）。这些标题一直在中文界面里显示英文。新增了
+    `scripts/check-rawvalues.py` 把这一类盯死，已挂进 `audit-localization.sh`。
+  - **扫描器自己有三个洞**：
+    (a) `String(localized:` 的匹配停在冒号上，开括号取错了位置，配对会一路扫到文件后面去，
+        把无关代码里的字面量当成键；
+    (b) `eye(...)` 的文案在 `name:` 标签位上（第一个参数是 `shown:`），按「第一个位置参数」
+        扫不到，于是「在预览中隐藏%@」这类键从来没进过目录；
+    (c) **模板键与运行时整句键要分清**：`L10n.string("A \(x) B")` 查的是模板 `A %@ B`，
+        而 `L10n.string(String.LocalizationValue("A \(x) B"))` 查的是拼好的整句 `A <x> B`——
+        后者按模板建键永远查不到。扫描器现在会认这两种。
+  - **`.help` 和 `.accessibilityLabel` 对 String 变量的处理不一样**：`.help` 有 `String` 重载，
+    拿到的是原文；`.accessibilityLabel` 没有 `String` 重载，String 会被转成
+    `LocalizedStringKey` 去查表。所以 `.accessibilityLabel(英文键)` 是查得到目录的，
+    不必再包一层——包了也不坏，但没必要。
+  - **取色器窗口的标题保持英文**：`ColorPickerState.target.title` 拼的是
+    「Color Picker (Text Color)」这一串，其中「Light N」的 N 是运行时下标，
+    键数无上限，没法在目录里建键。而色块的标题（Extension Color 等）是这个串的一部分，
+    单独翻它只会得到「Color Picker (扩展颜色)」这种中英混排。这条链整体不动。
+
 ---
 
 ## 这个 fork 改过上游什么

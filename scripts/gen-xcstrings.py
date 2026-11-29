@@ -185,6 +185,14 @@ def scan_l10n_calls() -> set[str]:
             arg = _balanced_arg(text, open_paren)
             if arg is None:
                 continue
+            # L10n.string(String.LocalizationValue(x)) 里的 x 是运行时拼出来的**整句**键，
+            # 不是模板：x 里带插值时，目录里要按拼好的整句建键（curated.json），
+            # 按模板 "%@ ..." 建键永远查不到。所以这种参数整个跳过。
+            wrapped = re.fullmatch(r"\s*String\.LocalizationValue\((.*)\)\s*", arg, re.S)
+            if wrapped:
+                inner = wrapped.group(1)
+                if "\\(" in inner:
+                    continue
             keys |= _literals_in(arg)
         # 声明成 String.LocalizationValue 的常量也是查表用的键：
         #   let tip: String.LocalizationValue = shown ? "Hide \\(label) in the preview" : "…"
