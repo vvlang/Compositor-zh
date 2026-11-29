@@ -1,6 +1,6 @@
 # Compositor MCP
 
-支持 MCP（模型上下文协议）的 AI 应用——比如 ChatGPT、Claude 和 Claude Code——可以直接在 Compositor 里干活：
+支持 MCP（模型上下文协议）的 AI 应用——比如 ChatGPT、Claude、Claude Code 和 Antigravity——可以直接在 Compositor 里干活：
 新建和打开工程、加图层、加文字和形状、绘制、调色、加蒙版、预览、导出和保存。
 它们操作的就是你眼前这个编辑器，也走它正常的撤销历史。
 
@@ -14,6 +14,8 @@
      点 **断开连接** 会把 Compositor 从 ChatGPT 的设置里移除。
    - **Claude**：点 **连接**，然后在 Claude 里点 **安装**。要移除它，请前往 Claude 的「设置 › 插件」。
    - **Claude Code**：点 **复制设置命令**，粘贴到终端里执行。
+   - **Antigravity**：点 **连接**，然后在 Antigravity 里刷新 MCP 服务器或重启 Antigravity。Compositor 会留一份
+     Antigravity 原始设置的备份；点 **断开连接** 会把 Compositor 从 Antigravity 的设置里移除。
 3. 让你的 AI 应用在 Compositor 里做点什么。
 
 每次连接都会启动 `compositor-mcp`——Compositor.app 内部自带的一个小程序，所以不需要额外安装任何东西。
@@ -23,7 +25,8 @@
 关掉它会挡住新的请求，包括来自仍在运行的 AI 应用。
 
 Compositor 运行在 macOS 的应用沙盒里，不会碰到其他应用的文件。为了让上面那几个按钮能用，
-沙盒只开了两个很窄的例外：可以修改 ChatGPT 的设置目录（`~/.codex`），以及读取 Claude 的扩展目录和设置文件，仅此而已。
+沙盒只开了很窄的例外：可以修改 ChatGPT 的设置目录（`~/.codex`）和 Antigravity 的设置目录（`~/.gemini/config`），
+以及读取 Claude 的扩展目录和设置文件，仅此而已。
 Claude Code 需要在终端里执行一条命令，沙盒不允许，所以只能让你手动粘贴。
 
 ## 它是怎么工作的

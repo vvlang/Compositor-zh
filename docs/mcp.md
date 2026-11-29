@@ -1,6 +1,6 @@
 # Compositor MCP
 
-AI apps that speak the Model Context Protocol (MCP), such as ChatGPT, Claude and Claude Code, can work in Compositor: open and make projects, add layers, text and shapes, paint, adjust, mask, preview, export and save. They work in the editor you see, in its normal undo history.
+AI apps that speak the Model Context Protocol (MCP), such as ChatGPT, Claude, Claude Code and Antigravity, can work in Compositor: open and make projects, add layers, text and shapes, paint, adjust, mask, preview, export and save. They work in the editor you see, in its normal undo history.
 
 ## Connect
 
@@ -9,13 +9,14 @@ AI apps that speak the Model Context Protocol (MCP), such as ChatGPT, Claude and
    - **ChatGPT**: click **Connect**, then quit and reopen ChatGPT. Compositor keeps a copy of ChatGPT's settings as they were, and **Disconnect** takes Compositor back out.
    - **Claude**: click **Connect**, then **Install** in Claude. To remove it, use Claude's Settings › Plugins.
    - **Claude Code**: click **Copy Setup** and paste it into Terminal.
+   - **Antigravity**: click **Connect**, then refresh MCP servers or reopen Antigravity. Compositor keeps a copy of Antigravity's settings as they were, and **Disconnect** takes Compositor back out.
 3. Ask your AI app to do something in Compositor.
 
 Each connection starts `compositor-mcp`, a small program inside Compositor.app, so nothing else needs installing. If Compositor moves (into Applications, say), connect again. Claude's extension finds Compositor wherever it is.
 
 If Allow MCP control is off, Compositor asks the first time an AI app tries to use it, and remembers your answer. Turning it off blocks new requests, including from AI apps that are still running.
 
-Compositor runs in macOS's app sandbox, which keeps it out of other apps' files. It makes two narrow exceptions, for these buttons: it can change ChatGPT's settings folder (`~/.codex`) and read Claude's extensions folder and settings file, nothing else. Claude Code needs a command run in Terminal, which the sandbox doesn't allow, so it takes a pasted line.
+Compositor runs in macOS's app sandbox, which keeps it out of other apps' files. It makes narrow exceptions for these buttons: it can change ChatGPT's settings folder (`~/.codex`) and Antigravity's settings folder (`~/.gemini/config`), and read Claude's extensions folder and settings file, nothing else. Claude Code needs a command run in Terminal, which the sandbox doesn't allow, so it takes a pasted line.
 
 ## How it works
 

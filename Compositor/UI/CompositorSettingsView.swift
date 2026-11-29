@@ -199,10 +199,10 @@ private struct UpdateSettings: View {
     }
 }
 
-/// The AI apps an MCP connection is set up in. ChatGPT and Claude connect from here (see MCPConnect); Claude Code takes
-/// a line pasted into Terminal, which the sandboxed app can't run itself.
+/// The AI apps an MCP connection is set up in. ChatGPT, Claude, and Antigravity connect from here (see MCPConnect);
+/// Claude Code takes a line pasted into Terminal, which the sandboxed app can't run itself.
 private enum MCPClient: String, CaseIterable {
-    case chatGPT = "ChatGPT", claude = "Claude", claudeCode = "Claude Code"
+    case chatGPT = "ChatGPT", claude = "Claude", claudeCode = "Claude Code", antigravity = "Antigravity"
 }
 
 private struct MCPClientRow: View {
@@ -216,12 +216,22 @@ private struct MCPClientRow: View {
         "claude mcp add --scope user compositor -- '\(MCPConnect.helper.replacingOccurrences(of: "'", with: "'\\''"))'"
     }
 
+    private var isConnected: Bool {
+        switch client {
+        case .chatGPT: connect.chatGPTConnected
+        case .claude: connect.claudeConnected
+        case .claudeCode: false
+        case .antigravity: connect.antigravityConnected
+        }
+    }
+
     private var note: String {
         if !allowed {
             switch client {
             case .chatGPT: return L10n.string("Adds Compositor to ChatGPT.")
             case .claude: return L10n.string("Adds Compositor to Claude as an extension.")
             case .claudeCode: return L10n.string("Paste into Terminal.")
+            case .antigravity: return L10n.string("Adds Compositor to Antigravity.")
             }
         }
         switch client {
@@ -238,6 +248,12 @@ private struct MCPClientRow: View {
                                         : L10n.string("Adds Compositor to Claude as an extension.")
         case .claudeCode:
             return L10n.string("Paste into Terminal.")
+        case .antigravity:
+            if !MCPConnect.antigravityAvailable { return L10n.string("Antigravity isn't on this Mac.") }
+            if !connect.antigravityConnected { return L10n.string("Adds Compositor to Antigravity.") }
+            return connect.antigravityNeedsRestart
+                ? L10n.string("Connected. Refresh MCP servers or restart Antigravity to start using it.")
+                : L10n.string("Connected. Ask Antigravity in a new chat.")
         }
     }
 
@@ -246,7 +262,7 @@ private struct MCPClientRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
                     Text(verbatim: client.rawValue).font(SettingsText.name)
-                    if allowed, client == .chatGPT ? connect.chatGPTConnected : client == .claude && connect.claudeConnected {
+                    if allowed, isConnected {
                         Circle().fill(.green).frame(width: 6, height: 6).accessibilityLabel("Connected")
                     }
                 }
@@ -277,12 +293,19 @@ private struct MCPClientRow: View {
                     Task { try? await Task.sleep(for: .seconds(1.5)); copied = false }
                 }
                 .help(claudeCodeSetup)
+            case .antigravity:
+                if connect.antigravityConnected {
+                    Button("Disconnect") { connect.disconnectAntigravity() }
+                } else {
+                    Button("Connect") { connect.connectAntigravity() }
+                        .disabled(!MCPConnect.antigravityAvailable)
+                }
             }
             }
             .controlSize(.small)
         }
         .onAppear { connect.refresh() }
-        // Back from Claude or ChatGPT: see what changed there.
+        // Back from Claude, ChatGPT, or Antigravity: see what changed there.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in connect.refresh() }
     }
 }

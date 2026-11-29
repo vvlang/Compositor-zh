@@ -507,6 +507,17 @@
         }
       }
     },
+    "Adds Compositor to Antigravity.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把 Compositor 添加到 Antigravity。"
+          }
+        }
+      }
+    },
     "Adds Compositor to ChatGPT.": {
       "extractionState": "manual",
       "localizations": {
@@ -866,6 +877,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "消除锯齿"
+          }
+        }
+      }
+    },
+    "Antigravity isn't on this Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Mac 上没有 Antigravity。"
           }
         }
       }
@@ -2586,6 +2608,17 @@
         }
       }
     },
+    "Connected. Ask Antigravity in a new chat.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接。在新的对话里问 Antigravity。"
+          }
+        }
+      }
+    },
     "Connected. Ask ChatGPT in a new chat.": {
       "extractionState": "manual",
       "localizations": {
@@ -2604,6 +2637,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "已连接。在新的对话里问 Claude。"
+          }
+        }
+      }
+    },
+    "Connected. Refresh MCP servers or restart Antigravity to start using it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接。在 Antigravity 中刷新 MCP 服务器或重启后即可使用。"
           }
         }
       }
@@ -2850,6 +2894,17 @@
         }
       }
     },
+    "Couldn't add Compositor to Antigravity's settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法把 Compositor 添加到 Antigravity 的设置。"
+          }
+        }
+      }
+    },
     "Couldn't add Compositor to ChatGPT's settings.": {
       "extractionState": "manual",
       "localizations": {
@@ -2868,6 +2923,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法生成 Claude 扩展。"
+          }
+        }
+      }
+    },
+    "Couldn't take Compositor out of Antigravity's settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法从 Antigravity 的设置里移除 Compositor。"
           }
         }
       }
@@ -9072,6 +9138,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新打开"
+          }
+        }
+      }
+    },
+    "Open Antigravity once first, so it makes its settings, then connect.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先打开一次 Antigravity，让它生成设置文件，然后再连接。"
           }
         }
       }

@@ -94,8 +94,8 @@ struct MCPConnectTests {
         #expect(found.hasSuffix("/Contents/MacOS/compositor-mcp") && FileManager.default.isExecutableFile(atPath: found), "\(found)")
     }
 
-    /// The sandbox lets Compositor into ChatGPT's settings folder and Claude's extensions (a Mac without them just has
-    /// no such folder).
+    /// The sandbox lets Compositor into ChatGPT's settings folder, Claude's extensions, and Antigravity's settings
+    /// folder (a Mac without them just has no such folder).
     @Test func theSandboxReachesChatGPTAndClaudesSettings() {
         func refused(_ url: URL) -> Bool {
             do { _ = try FileManager.default.contentsOfDirectory(atPath: url.path); return false } catch {
@@ -104,6 +104,71 @@ struct MCPConnectTests {
         }
         #expect(!refused(MCPConnect.chatGPTFolder), "ChatGPT's settings folder")
         #expect(!refused(MCPConnect.claudeFolder.appendingPathComponent("Claude Extensions")), "Claude's extensions")
+        #expect(!refused(MCPConnect.antigravityFolder), "Antigravity's settings folder")
+    }
+
+    /// Antigravity's mcp_config.json gains and loses Compositor's entry while leaving every other server and key intact.
+    @Test func antigravityConnectingAddsOnlyCompositorAndDisconnectingTakesItBackOut() throws {
+        let helper = "/Applications/Compositor.app/Contents/MacOS/compositor-mcp"
+        let theirs = Data("""
+        {
+          "mcpServers": {
+            "other": {
+              "args": ["--flag"],
+              "command": "/usr/local/bin/other"
+            }
+          },
+          "theme": "dark"
+        }
+        """.utf8)
+        let connected = try MCPConnect.addingAntigravity(helper, to: theirs)
+        #expect(MCPConnect.antigravityHasCompositor(connected) && !MCPConnect.antigravityHasCompositor(theirs))
+        let root = try #require(try JSONSerialization.jsonObject(with: connected) as? [String: Any])
+        #expect(root["theme"] as? String == "dark")
+        let servers = try #require(root["mcpServers"] as? [String: Any])
+        #expect((servers["compositor"] as? [String: Any])?["command"] as? String == helper)
+        #expect((servers["other"] as? [String: Any])?["command"] as? String == "/usr/local/bin/other")
+
+        // Connecting again replaces Compositor's path rather than leaving the old one.
+        let otherHelper = "/Other/Compositor.app/Contents/MacOS/compositor-mcp"
+        let again = try MCPConnect.addingAntigravity(otherHelper, to: connected)
+        let againServers = try #require((try JSONSerialization.jsonObject(with: again) as? [String: Any])?["mcpServers"] as? [String: Any])
+        #expect((againServers["compositor"] as? [String: Any])?["command"] as? String == otherHelper)
+        #expect(againServers.count == 2)
+
+        // Disconnecting removes only Compositor and keeps other servers and top-level keys.
+        let removed = try MCPConnect.removingAntigravity(from: again)
+        #expect(!MCPConnect.antigravityHasCompositor(removed))
+        let removedRoot = try #require(try JSONSerialization.jsonObject(with: removed) as? [String: Any])
+        #expect(removedRoot["theme"] as? String == "dark")
+        let removedServers = try #require(removedRoot["mcpServers"] as? [String: Any])
+        #expect(removedServers["compositor"] == nil)
+        #expect((removedServers["other"] as? [String: Any])?["command"] as? String == "/usr/local/bin/other")
+
+        // An empty file (or whitespace only) initializes a clean mcp_config.json.
+        let fresh = try MCPConnect.addingAntigravity(helper, to: Data("  \n".utf8))
+        #expect(MCPConnect.antigravityHasCompositor(fresh))
+
+        // Invalid JSON is rejected rather than silently overwritten.
+        #expect(throws: Error.self) { _ = try MCPConnect.addingAntigravity(helper, to: Data("{bad json".utf8)) }
+        #expect(throws: Error.self) { _ = try MCPConnect.removingAntigravity(from: Data("{bad json".utf8)) }
+    }
+
+    @Test func antigravityConnectingWritesTheSettingsAndKeepsABackup() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("antigravity-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let config = folder.appendingPathComponent("mcp_config.json")
+        let original = Data("{\"mcpServers\":{\"other\":{\"command\":\"/usr/local/bin/other\"}}}\n".utf8)
+        try original.write(to: config)
+        try MCPConnect.addAntigravityCompositor(in: folder)
+        #expect(MCPConnect.antigravityHasCompositor(try Data(contentsOf: config)))
+        #expect(try Data(contentsOf: folder.appendingPathComponent("mcp_config.json.before-compositor")) == original)
+        try MCPConnect.removeAntigravityCompositor(in: folder)
+        let after = try Data(contentsOf: config)
+        #expect(!MCPConnect.antigravityHasCompositor(after))
+        let servers = try #require((try JSONSerialization.jsonObject(with: after) as? [String: Any])?["mcpServers"] as? [String: Any])
+        #expect((servers["other"] as? [String: Any])?["command"] as? String == "/usr/local/bin/other")
     }
 
     /// Disconnecting Claude turns its requests away by the name it gives itself: the Claude app's, not Claude Code's

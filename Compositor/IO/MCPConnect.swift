@@ -5,6 +5,8 @@ import AppKit
 /// - ChatGPT: Compositor adds itself to ChatGPT's settings (~/.codex/config.toml, read and write) and takes itself out.
 /// - Claude: Compositor makes a Claude extension and opens it in Claude, which asks to install it; Claude's extensions
 ///   folder and settings file (read only) say whether it's there.
+/// - Antigravity: Compositor adds itself to Antigravity's settings (~/.gemini/config/mcp_config.json, read and write)
+///   and takes itself out.
 /// Claude Code is set up with a line pasted into Terminal (Settings' Copy Setup), which the sandbox can't run.
 @MainActor @Observable
 final class MCPConnect {
@@ -12,6 +14,7 @@ final class MCPConnect {
 
     static let chatGPTBundleIDs = ["com.openai.chat", "com.openai.codex"]
     static let claudeBundleID = "com.anthropic.claudefordesktop"
+    static let antigravityBundleIDs = ["com.google.antigravity", "com.google.antigravity-ide"]
     static let header = "[mcp_servers.compositor]"
 
     private(set) var chatGPTConnected = false
@@ -22,6 +25,16 @@ final class MCPConnect {
         guard chatGPTConnected, let at = chatGPTConnectedAt else { return false }
         return NSWorkspace.shared.runningApplications.contains {
             Self.chatGPTBundleIDs.contains($0.bundleIdentifier ?? "") && ($0.launchDate ?? .distantFuture) < at
+        }
+    }
+    private(set) var antigravityConnected = false
+    /// When Connect added Compositor to Antigravity's settings, this session: an already running Antigravity picks up
+    /// the new server once MCP servers are refreshed or the app restarts.
+    private var antigravityConnectedAt: Date?
+    var antigravityNeedsRestart: Bool {
+        guard antigravityConnected, let at = antigravityConnectedAt else { return false }
+        return NSWorkspace.shared.runningApplications.contains {
+            Self.antigravityBundleIDs.contains($0.bundleIdentifier ?? "") && ($0.launchDate ?? .distantFuture) < at
         }
     }
     /// Compositor's extension is in Claude and hasn't been disconnected here.
@@ -51,12 +64,19 @@ final class MCPConnect {
 
     static var chatGPTFolder: URL { home.appendingPathComponent(".codex", isDirectory: true) }
     static var claudeFolder: URL { home.appendingPathComponent("Library/Application Support/Claude", isDirectory: true) }
+    static var antigravityFolder: URL { home.appendingPathComponent(".gemini/config", isDirectory: true) }
+    /// Antigravity Desktop, Antigravity IDE, or an existing global Antigravity config folder (e.g. Antigravity CLI).
+    static var antigravityAvailable: Bool {
+        installed(antigravityBundleIDs) != nil || FileManager.default.fileExists(atPath: antigravityFolder.path)
+    }
 
     func refresh() {
         let text = (try? String(contentsOf: Self.chatGPTFolder.appendingPathComponent("config.toml"), encoding: .utf8)) ?? ""
         chatGPTConnected = Self.containsCompositor(text)
         claudeInstalled = Self.claudeHasCompositor(in: Self.claudeFolder)
         if claudeInstalled { claudeWaiting = false }
+        let antigravityData = (try? Data(contentsOf: Self.antigravityFolder.appendingPathComponent("mcp_config.json"))) ?? Data()
+        antigravityConnected = Self.antigravityHasCompositor(antigravityData)
     }
 
     // MARK: ChatGPT
@@ -258,5 +278,99 @@ final class MCPConnect {
         var parts = version.split(separator: ".").map(String.init).filter { Int($0) != nil }
         while parts.count < 3 { parts.append("0") }
         return parts.prefix(3).joined(separator: ".")
+    }
+
+    // MARK: Antigravity
+
+    func connectAntigravity() {
+        problem = nil
+        guard FileManager.default.fileExists(atPath: Self.antigravityFolder.path) else {
+            problem = L10n.string("Open Antigravity once first, so it makes its settings, then connect.")
+            return
+        }
+        do {
+            try Self.addAntigravityCompositor(in: Self.antigravityFolder)
+            antigravityConnectedAt = Date()
+        } catch { problem = L10n.string("Couldn't add Compositor to Antigravity's settings.") }
+        refresh()
+    }
+
+    func disconnectAntigravity() {
+        problem = nil
+        antigravityConnectedAt = nil
+        do { try Self.removeAntigravityCompositor(in: Self.antigravityFolder) } catch {
+            problem = L10n.string("Couldn't take Compositor out of Antigravity's settings.")
+        }
+        refresh()
+    }
+
+    /// Adds Compositor's entry to `mcp_config.json` in `folder`, replacing an old one; keeps a copy of the settings as
+    /// they were the first time.
+    static func addAntigravityCompositor(in folder: URL) throws {
+        let config = folder.appendingPathComponent("mcp_config.json")
+        let existing = (try? Data(contentsOf: config)) ?? Data()
+        let backup = folder.appendingPathComponent("mcp_config.json.before-compositor")
+        if !existing.isEmpty, !FileManager.default.fileExists(atPath: backup.path) {
+            try existing.write(to: backup, options: .atomic)
+        }
+        try addingAntigravity(helper, to: existing).write(to: config, options: .atomic)
+    }
+
+    static func removeAntigravityCompositor(in folder: URL) throws {
+        let config = folder.appendingPathComponent("mcp_config.json")
+        guard let existing = try? Data(contentsOf: config) else { return }
+        try removingAntigravity(from: existing).write(to: config, options: .atomic)
+    }
+
+    static func antigravityHasCompositor(_ data: Data) -> Bool {
+        guard let root = try? parseAntigravityConfig(data),
+              let servers = root["mcpServers"] as? [String: Any] else { return false }
+        return servers["compositor"] != nil
+    }
+
+    /// `data` with Compositor's server entry set to start `helper`, keeping every other server and top-level key intact.
+    static func addingAntigravity(_ helper: String, to data: Data) throws -> Data {
+        var root = try parseAntigravityConfig(data)
+        var servers: [String: Any]
+        if let existing = root["mcpServers"] {
+            guard let dict = existing as? [String: Any] else { throw CocoaError(.propertyListReadCorrupt) }
+            servers = dict
+        } else {
+            servers = [:]
+        }
+        servers["compositor"] = ["command": helper]
+        root["mcpServers"] = servers
+        return try encodeAntigravityConfig(root)
+    }
+
+    /// `data` with Compositor's server entry taken out; every other server and top-level key stays intact.
+    static func removingAntigravity(from data: Data) throws -> Data {
+        if isBlankJSON(data) { return data }
+        var root = try parseAntigravityConfig(data)
+        if let existing = root["mcpServers"] {
+            guard var servers = existing as? [String: Any] else { throw CocoaError(.propertyListReadCorrupt) }
+            servers.removeValue(forKey: "compositor")
+            root["mcpServers"] = servers
+        }
+        return try encodeAntigravityConfig(root)
+    }
+
+    private static func isBlankJSON(_ data: Data) -> Bool {
+        guard let text = String(data: data, encoding: .utf8) else { return false }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private static func parseAntigravityConfig(_ data: Data) throws -> [String: Any] {
+        if isBlankJSON(data) { return [:] }
+        guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw CocoaError(.propertyListReadCorrupt)
+        }
+        return root
+    }
+
+    private static func encodeAntigravityConfig(_ root: [String: Any]) throws -> Data {
+        var encoded = try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+        encoded.append(0x0A)
+        return encoded
     }
 }

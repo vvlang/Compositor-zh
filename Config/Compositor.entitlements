@@ -10,11 +10,12 @@
     <true/>
     <key>com.apple.security.network.client</key>
     <true/>
-    <!-- Settings' Connect for ChatGPT adds Compositor to ChatGPT's settings (~/.codex/config.toml) and takes it out again:
-         that folder only. -->
+    <!-- Settings' Connect for ChatGPT (~/.codex/config.toml) and Antigravity (~/.gemini/config/mcp_config.json) adds
+         Compositor to their settings and takes it out again: those folders only. -->
     <key>com.apple.security.temporary-exception.files.home-relative-path.read-write</key>
     <array>
         <string>/.codex/</string>
+        <string>/.gemini/config/</string>
     </array>
     <!-- Settings shows whether Claude has Compositor's extension, or Compositor in its settings file: read only. -->
     <key>com.apple.security.temporary-exception.files.home-relative-path.read-only</key>
