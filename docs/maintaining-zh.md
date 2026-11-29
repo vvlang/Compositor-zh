@@ -86,9 +86,12 @@ codesign --force --deep --sign - <DerivedData>/Build/Products/Debug/Compositor.a
 bash scripts/ci-tests.sh <DerivedData>
 ```
 
-**DerivedData 不要放在这个仓库里**：它在云同步目录里，同步客户端会破坏
-Sparkle.xcframework 里的符号链接，构建会报 `could not determine executable path`。
-用默认位置（`~/Library/Developer/Xcode/DerivedData`）就好。
+**DerivedData 不要放在这个仓库里**：它在云同步目录里，同步客户端会做两件事——
+一是破坏 Sparkle.xcframework 里的符号链接（构建报 `could not determine executable path`），
+二是**把产物里的可执行文件的执行位剥掉**（`chmod -x`）。后者更阴险：
+构建照样成功，但测试宿主启动时 launchd 报 `Launchd job spawn failed`，
+或者手动跑 app 直接 `Permission denied`——看起来像代码炸了，其实只是权限没了。
+用仓库外的路径（`/tmp/CompDD` 或 `~/Library/Developer/Xcode/DerivedData`）就好。
 
 `ci-tests.sh` 一次开四个测试进程，四个都在 main actor 上跑，彼此抢 GPU。
 本机偶尔会出现 `The test runner hung before establishing connection`（宿主没起来，
