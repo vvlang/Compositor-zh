@@ -26,6 +26,10 @@ brew install --cask robbietilton-compositor
 
 That cask installs the **upstream English build**, not the Chinese one.
 
+## Automation
+
+AI apps that speak MCP, such as ChatGPT, Claude and Claude Code, can work in Compositor: turn on **Allow MCP control** in Settings and connect your app from there. See [docs/mcp.md](docs/mcp.md).
+
 ## Features
 
 ### Layers

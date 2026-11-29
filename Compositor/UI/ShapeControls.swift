@@ -18,13 +18,13 @@ struct ShapeControls: View {
     var body: some View {
         HStack(spacing: 12) {
             Text("Shape").font(ToolHeaderStyle.titleFont)
-            Picker("Shape", selection: Binding(get: { session.shapeKind }, set: { kind in
+            CompositorSegmentedPicker("Shape", selection: Binding(get: { session.shapeKind }, set: { kind in
                 session.cancelShape()
                 session.shapeKind = kind
-            })) {
-                ForEach(ShapeKind.allCases, id: \.self) { Text(verbatim: $0.localizedName).tag($0) }
-            }
-            .pickerStyle(.segmented).labelsHidden().fixedSize()
+            }),
+                                     options: ShapeKind.allCases) {
+                Text(verbatim: $0.localizedName)
+            }.fixedSize()
             .help("Shift-U (or Tab) steps through Rectangle, Ellipse and Line")
             HStack(spacing: 6) {
                 L10n.text(showsStroke ? "Fill" : "Color")

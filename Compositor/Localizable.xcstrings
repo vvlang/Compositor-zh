@@ -320,6 +320,17 @@
         }
       }
     },
+    "Add Compositor to your AI app": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把 Compositor 添加到你的 AI 应用"
+          }
+        }
+      }
+    },
     "Add Light": {
       "extractionState": "manual",
       "localizations": {
@@ -404,6 +415,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "添加到 %@"
+          }
+        }
+      }
+    },
+    "Adds Compositor to ChatGPT.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把 Compositor 添加到 ChatGPT。"
+          }
+        }
+      }
+    },
+    "Adds Compositor to Claude as an extension.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把 Compositor 作为扩展添加到 Claude。"
           }
         }
       }
@@ -628,6 +661,50 @@
         }
       }
     },
+    "Allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许"
+          }
+        }
+      }
+    },
+    "Allow MCP control": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许 MCP 控制"
+          }
+        }
+      }
+    },
+    "Allow MCP control?": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许 MCP 控制？"
+          }
+        }
+      }
+    },
+    "Alpha": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alpha"
+          }
+        }
+      }
+    },
     "Amount": {
       "extractionState": "manual",
       "localizations": {
@@ -701,6 +778,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "消除锯齿"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外观"
           }
         }
       }
@@ -1299,6 +1387,17 @@
         }
       }
     },
+    "Calibration": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "校准"
+          }
+        }
+      }
+    },
     "Camera Raw Filter": {
       "extractionState": "manual",
       "localizations": {
@@ -1497,6 +1596,17 @@
         }
       }
     },
+    "ChatGPT isn't on this Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Mac 上没有 ChatGPT。"
+          }
+        }
+      }
+    },
     "Check for Updates…": {
       "extractionState": "manual",
       "localizations": {
@@ -1504,6 +1614,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "检查更新…"
+          }
+        }
+      }
+    },
+    "Check for updates automatically": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动检查更新"
           }
         }
       }
@@ -1662,6 +1783,17 @@
         }
       }
     },
+    "Claude isn't on this Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Mac 上没有 Claude。"
+          }
+        }
+      }
+    },
     "Clear All": {
       "extractionState": "manual",
       "localizations": {
@@ -1724,6 +1856,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "调高可去除雾感，调低则增加雾感。"
+          }
+        }
+      }
+    },
+    "Click Install in Claude to finish.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Claude 中点「安装」以完成。"
           }
         }
       }
@@ -2102,6 +2245,28 @@
         }
       }
     },
+    "Color Grading": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颜色分级"
+          }
+        }
+      }
+    },
+    "Color Mixer": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颜色混合器"
+          }
+        }
+      }
+    },
     "Color Noise": {
       "extractionState": "manual",
       "localizations": {
@@ -2300,6 +2465,61 @@
         }
       }
     },
+    "Connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接"
+          }
+        }
+      }
+    },
+    "Connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接"
+          }
+        }
+      }
+    },
+    "Connected. Ask ChatGPT in a new chat.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接。在新的对话里问 ChatGPT。"
+          }
+        }
+      }
+    },
+    "Connected. Ask Claude in a new chat.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接。在新的对话里问 Claude。"
+          }
+        }
+      }
+    },
+    "Connected. Restart ChatGPT to start using it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接。重启 ChatGPT 后即可使用。"
+          }
+        }
+      }
+    },
     "Constrain Crop": {
       "extractionState": "manual",
       "localizations": {
@@ -2432,6 +2652,17 @@
         }
       }
     },
+    "Copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制"
+          }
+        }
+      }
+    },
     "Copies": {
       "extractionState": "manual",
       "localizations": {
@@ -2498,6 +2729,17 @@
         }
       }
     },
+    "Copy Setup": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制设置命令"
+          }
+        }
+      }
+    },
     "Copy from the active layer only, or from every visible layer as shown": {
       "extractionState": "manual",
       "localizations": {
@@ -2505,6 +2747,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "仅从当前图层取样，或按显示效果从所有可见图层取样"
+          }
+        }
+      }
+    },
+    "Couldn't add Compositor to ChatGPT's settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法把 Compositor 添加到 ChatGPT 的设置。"
+          }
+        }
+      }
+    },
+    "Couldn't make the Claude extension.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法生成 Claude 扩展。"
+          }
+        }
+      }
+    },
+    "Couldn't take Compositor out of ChatGPT's settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法从 ChatGPT 的设置里移除 Compositor。"
           }
         }
       }
@@ -3191,6 +3466,28 @@
         }
       }
     },
+    "Disconnect": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "断开连接"
+          }
+        }
+      }
+    },
+    "Disconnected. To remove it from Claude too, use Claude's Settings › Plugins.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已断开连接。若也要从 Claude 中移除，请前往 Claude 的「设置 › 插件」。"
+          }
+        }
+      }
+    },
     "Displace": {
       "extractionState": "manual",
       "localizations": {
@@ -3352,6 +3649,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "完成"
+          }
+        }
+      }
+    },
+    "Don’t Allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不允许"
           }
         }
       }
@@ -3796,6 +4104,17 @@
         }
       }
     },
+    "Edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑"
+          }
+        }
+      }
+    },
     "Edit %@": {
       "extractionState": "extracted",
       "localizations": {
@@ -3863,6 +4182,17 @@
       }
     },
     "Effect": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "效果"
+          }
+        }
+      }
+    },
+    "Effects": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
@@ -4665,17 +4995,6 @@
         }
       }
     },
-    "G": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "G"
-          }
-        }
-      }
-    },
     "GIF frame": {
       "extractionState": "manual",
       "localizations": {
@@ -4738,6 +5057,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "高斯模糊"
+          }
+        }
+      }
+    },
+    "General": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通用"
+          }
+        }
+      }
+    },
+    "Geometry": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "几何"
           }
         }
       }
@@ -4903,6 +5244,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "网格"
+          }
+        }
+      }
+    },
+    "Grid Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网格设置"
           }
         }
       }
@@ -5105,6 +5457,17 @@
         }
       }
     },
+    "Healing type": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修复类型"
+          }
+        }
+      }
+    },
     "Height": {
       "extractionState": "manual",
       "localizations": {
@@ -5167,6 +5530,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "隐藏%@"
+          }
+        }
+      }
+    },
+    "Hide %@ in the preview": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在预览中隐藏%@"
           }
         }
       }
@@ -6260,6 +6634,17 @@
         }
       }
     },
+    "Installed version": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安装版本"
+          }
+        }
+      }
+    },
     "Intensity": {
       "extractionState": "manual",
       "localizations": {
@@ -6403,17 +6788,6 @@
         }
       }
     },
-    "Keyboard Shortcuts…": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "键盘快捷键…"
-          }
-        }
-      }
-    },
     "Lasso": {
       "extractionState": "manual",
       "localizations": {
@@ -6436,6 +6810,17 @@
         }
       }
     },
+    "Last checked": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次检查"
+          }
+        }
+      }
+    },
     "Layer": {
       "extractionState": "manual",
       "localizations": {
@@ -6454,6 +6839,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "图层混合模式"
+          }
+        }
+      }
+    },
+    "Layer Effects": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图层效果"
           }
         }
       }
@@ -6586,6 +6982,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "让灯光在主体周围的光线中发亮，融入背景"
+          }
+        }
+      }
+    },
+    "Lets AI apps view and edit your open projects.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让 AI 应用查看和编辑你打开的工程。"
           }
         }
       }
@@ -7004,6 +7411,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在载入直方图…"
+          }
+        }
+      }
+    },
+    "Local MCP clients can view and edit open projects, import media, and save or export your work. You can change this in Settings → General.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地 MCP 客户端可以查看和编辑打开的工程、导入素材，以及保存或导出你的作品。可在「设置 › 通用」中更改。"
           }
         }
       }
@@ -7547,6 +7965,17 @@
         }
       }
     },
+    "More": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多"
+          }
+        }
+      }
+    },
     "More formats": {
       "extractionState": "manual",
       "localizations": {
@@ -7851,6 +8280,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "邻近"
+          }
+        }
+      }
+    },
+    "Never": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从未"
           }
         }
       }
@@ -8493,6 +8933,28 @@
         }
       }
     },
+    "Open Again": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新打开"
+          }
+        }
+      }
+    },
+    "Open ChatGPT once first, so it makes its settings, then connect.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先打开一次 ChatGPT，让它生成设置文件，然后再连接。"
+          }
+        }
+      }
+    },
     "Open Project": {
       "extractionState": "manual",
       "localizations": {
@@ -8544,6 +9006,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开工程"
+          }
+        }
+      }
+    },
+    "Optics": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "光学"
           }
         }
       }
@@ -8808,6 +9281,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "粘贴"
+          }
+        }
+      }
+    },
+    "Paste into Terminal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴到终端。"
           }
         }
       }
@@ -9219,6 +9703,17 @@
         }
       }
     },
+    "Press keys…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请按快捷键…"
+          }
+        }
+      }
+    },
     "Pressure for opacity": {
       "extractionState": "manual",
       "localizations": {
@@ -9439,17 +9934,6 @@
         }
       }
     },
-    "R": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "R"
-          }
-        }
-      }
-    },
     "RGB": {
       "extractionState": "manual",
       "localizations": {
@@ -9545,6 +10029,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "仅从当前图层读取颜色，或按显示效果从所有可见图层读取"
+          }
+        }
+      }
+    },
+    "Read what changed in each version on GitHub.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 GitHub 上查看每个版本的变化。"
           }
         }
       }
@@ -9670,6 +10165,17 @@
         }
       }
     },
+    "Reduce Noise": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "减少杂色"
+          }
+        }
+      }
+    },
     "Refine": {
       "extractionState": "manual",
       "localizations": {
@@ -9710,6 +10216,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "释放剪贴蒙版"
+          }
+        }
+      }
+    },
+    "Release Notes": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发行说明"
           }
         }
       }
@@ -9945,6 +10462,17 @@
         }
       }
     },
+    "Reset all": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部重置"
+          }
+        }
+      }
+    },
     "Reset colors": {
       "extractionState": "manual",
       "localizations": {
@@ -10066,6 +10594,17 @@
         }
       }
     },
+    "Revert Changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还原更改"
+          }
+        }
+      }
+    },
     "Right": {
       "extractionState": "manual",
       "localizations": {
@@ -10073,6 +10612,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "右"
+          }
+        }
+      }
+    },
+    "Rim Light": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轮廓光"
           }
         }
       }
@@ -10649,6 +11199,17 @@
         }
       }
     },
+    "Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
+        }
+      }
+    },
     "Shadow Clipping Indicator": {
       "extractionState": "manual",
       "localizations": {
@@ -10722,6 +11283,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "形状以前景色填充；点击可更改"
+          }
+        }
+      }
+    },
+    "Sharpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锐化"
           }
         }
       }
@@ -10847,6 +11419,17 @@
         }
       }
     },
+    "Shortcuts": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷键"
+          }
+        }
+      }
+    },
     "Show": {
       "extractionState": "manual",
       "localizations": {
@@ -10865,6 +11448,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示%@"
+          }
+        }
+      }
+    },
+    "Show %@ in the preview": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在预览中显示%@"
           }
         }
       }
@@ -11261,6 +11855,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "柔化晕影的边缘。"
+          }
+        }
+      }
+    },
+    "Software Update": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "软件更新"
           }
         }
       }
@@ -11760,13 +12365,13 @@
         }
       }
     },
-    "Text fields keep standard macOS editing keys. Dialogs share the Apply/Cancel assignments above. Numeric fields use Up/Down, with Shift for larger steps. Standard macOS commands include ⌘Q to quit and ⌃⌘F for full screen. The shortcut editor itself always uses Return to save and Esc to cancel when not recording.": {
+    "Text fields keep standard macOS editing keys. Dialogs share the Apply/Cancel assignments above. Numeric fields use Up/Down, with Shift for larger steps. Standard macOS commands include ⌘Q to quit and ⌃⌘F for full screen.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "文本框保留 macOS 的标准编辑按键。对话框共用上面设置的「应用/取消」。数字输入框用上下方向键调整，按住 Shift 步长更大。macOS 标准命令包括 ⌘Q 退出和 ⌃⌘F 全屏。快捷键编辑器本身在非录制状态下始终用 Return 保存、Esc 取消。"
+            "value": "文本框保留 macOS 的标准编辑键。对话框共用上面的「应用/取消」。数字框用上下方向键调整，按住 Shift 步长更大。标准 macOS 快捷键包括 ⌘Q 退出和 ⌃⌘F 全屏。"
           }
         }
       }
@@ -12244,6 +12849,17 @@
         }
       }
     },
+    "Turn on Allow MCP control to connect AI apps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开「允许 MCP 控制」以连接 AI 应用。"
+          }
+        }
+      }
+    },
     "Two Colors": {
       "extractionState": "manual",
       "localizations": {
@@ -12438,6 +13054,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "最多 256 色 · sRGB"
+          }
+        }
+      }
+    },
+    "Updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
           }
         }
       }
@@ -12651,6 +13278,17 @@
         }
       }
     },
+    "View GitHub Releases": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看 GitHub 发行版"
+          }
+        }
+      }
+    },
     "Vignette": {
       "extractionState": "manual",
       "localizations": {
@@ -12691,6 +13329,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "亮光"
+          }
+        }
+      }
+    },
+    "Volumetric Light": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体积光"
           }
         }
       }

@@ -8,10 +8,10 @@ struct GradientControls: View {
             Text("Gradient").font(ToolHeaderStyle.titleFont)
             ScrollView(.horizontal) {
                 HStack(spacing: 12) {
-                    Picker("Shape", selection: $session.gradientSettings.shape) {
-                        ForEach(GradientShape.allCases, id: \.self) { Text(verbatim: $0.localizedName).tag($0) }
-                    }
-                    .pickerStyle(.segmented).labelsHidden().fixedSize()
+                    CompositorSegmentedPicker("Shape", selection: $session.gradientSettings.shape,
+                                             options: GradientShape.allCases) {
+                        Text(verbatim: $0.localizedName)
+                    }.fixedSize()
                     .help("Linear runs along the line; Radial spreads out from the start point")
                     swatch
                     Picker("Colors", selection: $session.gradientSettings.style) {

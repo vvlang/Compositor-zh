@@ -85,6 +85,8 @@ KEEP_AS_IS = {
     "Camera Raw…",
     "Esc", "Tab", "Return", "Space", "Enter", "Delete", "Backspace", "Shift", "Control", "Option", "Command",
     "B", "E", "M", "L", "F", "R", "G", "X", "Y", "V", "S", "H", "P", "Z", "Q", "W", "T", "I", "O", "U", "A", "D", "C", "N",
+    # Alpha 是技术名词，Photoshop 中文版也这么叫。
+    "Alpha",
 }
 SYMBOL_ONLY = re.compile(r"^[\d\s×·%°+\-–—./&,]+$")
 

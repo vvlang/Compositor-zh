@@ -59,6 +59,7 @@ nonisolated enum NewCanvasBackground: String, CaseIterable, Sendable {
 }
 
 struct NewCanvasSheet: View {
+    @Environment(\.colorScheme) private var colorScheme
     let session: EditorSession
     var onOpen: (() -> Void)? = nil
     @AppStorage("newCanvas.width") private var lastWidth = 1920
@@ -219,7 +220,10 @@ struct NewCanvasSheet: View {
                 // 单位缩写（px/in/cm/mm）是量纲记号，和语言无关，保持英文原样。
                 Text(verbatim: unit.rawValue).foregroundStyle(.secondary)
             }
-            .padding(12).background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 7))
+            // In Light, white at 60% over the surround: a gray field read as disabled, and solid white glared. Dark keeps
+            // its faint tint.
+            .padding(12).background(colorScheme == .light ? AnyShapeStyle(Color.white.opacity(0.6)) : AnyShapeStyle(.quaternary.opacity(0.5)),
+                                    in: RoundedRectangle(cornerRadius: 7))
         }
     }
 }

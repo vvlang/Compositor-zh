@@ -244,3 +244,8 @@ extension ShapeLineCap {
 extension ChannelPack.Channel {
     var localizedName: String { L10n.name(rawValue) }
 }
+
+// 外观（自动/深色/浅色）是 UserDefaults 里存的值，rawValue 保持英文；显示时另取译文。
+extension CompositorAppearance {
+    var localizedName: String { L10n.name(rawValue) }
+}

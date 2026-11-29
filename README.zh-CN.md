@@ -70,7 +70,10 @@ xattr -dr com.apple.provenance /Applications/Compositor.app
 
 > 如果这一项是灰的，说明你还没先尝试过打开它——Gatekeeper 会在你尝试打开之后才把按钮放出来。
 
+## 自动化
 
+支持 MCP（模型上下文协议）的 AI 应用——比如 ChatGPT、Claude 和 Claude Code——可以直接在 Compositor 里干活：
+在「设置 › 通用」里打开 **允许 MCP 控制**，然后从那里连接你的 AI 应用。详见 [MCP 说明](docs/mcp.zh-CN.md)。
 
 ## 功能特性
 
@@ -131,6 +134,7 @@ xattr -dr com.apple.provenance /Applications/Compositor.app
 
 ### 与 AI 代理协作
 - AI 代理和脚本可直接构建和编辑工程：`.comp` 文件本质上是一个包含 PNG 图层和清单的文件夹，已打开的工程在你写入文件时会实时更新。详见[编写 Compositor 工程](docs/writing-comp-files.zh-CN.md)
+- 支持 MCP 的 AI 应用（ChatGPT、Claude、Claude Code）可以直接在编辑器里干活——新建工程、加图层、绘制、调色、导出。详见 [MCP 说明](docs/mcp.zh-CN.md)
 
 ## 系统要求
 

@@ -34,6 +34,12 @@ BUILD_PLAN.md
 *.profraw
 default.profdata
 
+# scripts/ci-tests.sh 留下的测试结果包与日志
+*.xcresult
+*.log
+*.seconds
+*.stuck
+
 # Local depth-model plan, and the results it brings back (models, depth maps, reports)
 /DEPTH_MODEL_PLAN.md
 /depth-model-results/

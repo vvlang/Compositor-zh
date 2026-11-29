@@ -305,10 +305,8 @@ final class TransformOverlay: NSView {
 
     /// 覆盖在文档之上的布局网格，不参与打印：主格线用所选线型，网格分段为点线，两者都用所选颜色。
     private func drawLayoutGrid() {
-        guard session.showsGrid, let document = session.document, let transform = documentToView,
+        guard let (grid, appearance) = session.visibleGrid, let document = session.document, let transform = documentToView,
               let context = NSGraphicsContext.current?.cgContext else { return }
-        let grid = session.layoutGrid
-        let appearance = session.gridAppearance
         let color = appearance.color.nsColor
         let size = document.size
         let scale = session.viewport.pointsPerPixel

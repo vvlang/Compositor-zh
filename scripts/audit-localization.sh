@@ -47,7 +47,9 @@ report "没有对存储/身份字符串做本地化" "" \
 # CanvasPreset 的 title 是产品名（4K / iPhone 18 Pro），有无不译。
 # ExportFormat 是文件格式名（PNG / JPEG / PDF），NewCanvasUnit 是量纲缩写
 # （px / in / cm / mm）—— 都是记号而非句子，各语言写法相同。
-report "没有把 rawValue 直接当文案显示" 'CanvasPreset|ExportFormat|others|NewCanvasUnit|unit\.rawValue|\$0\.title' \
+# Text(verbatim:) 是作者明写「这句不翻」的 opt-out：格式名、AI 应用的专名
+# 都走这条路。裸的 Text(...rawValue) 仍然算漏网。
+report "没有把 rawValue 直接当文案显示" 'CanvasPreset|ExportFormat|others|NewCanvasUnit|unit\.rawValue|\$0\.title|Text\(verbatim:' \
   'Text\([^)]*\.rawValue\)'
 
 # 三元表达式在 Swift 里只能是 String，拿不到 LocalizedStringKey。
@@ -78,6 +80,18 @@ if [ -f Compositor/Localizable.xcstrings ]; then
   else
     echo "✗ 有问题："
     sed 's/^/    /' /tmp/.l10n-check
+    fail=1
+  fi
+
+  # 枚举的 rawValue 提取器看不见，只能靠 curated.json 补录。漏补的后果是
+  # 静默的：查表查不到不报错，界面上就是「Sharpen」而不是「锐化」。
+  echo
+  echo "· 检查枚举的 rawValue…"
+  if python3 scripts/check-rawvalues.py > /tmp/.l10n-raw 2>&1; then
+    sed 's/^/  /' /tmp/.l10n-raw
+  else
+    echo "✗ 有问题："
+    sed 's/^/    /' /tmp/.l10n-raw
     fail=1
   fi
 else

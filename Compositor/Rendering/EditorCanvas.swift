@@ -8,9 +8,7 @@ struct EditorCanvas: NSViewRepresentable {
         view.consumeFocusRequest(session.canvasFocusRequest)
         _ = session.showsTransformControls // observed here so ⌘H redraws the transform box at once
         _ = session.hiddenSelectionEdges // and the selection's outline
-        _ = session.showsGrid
-        _ = session.layoutGrid
-        _ = session.gridAppearance
+        _ = session.visibleGrid
         _ = session.showsGuides
         _ = session.extrasHideGuides
         _ = session.guideDrag
@@ -775,6 +773,7 @@ final class CanvasView: NSView {
     }
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        updateCanvasAppearance()
         syncGeometry()
         if let modifierMonitor { NSEvent.removeMonitor(modifierMonitor); self.modifierMonitor = nil }
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor); self.keyMonitor = nil }
@@ -954,8 +953,25 @@ final class CanvasView: NSView {
         }
     }
 
+    private var surroundGray: CGFloat = 0.105
+    private var canvasShadowOpacity: CGFloat = 0.35
+    private var checkerboardTones = CompositorAppearance.darkCheckerboard
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateCanvasAppearance()
+        needsDisplay = true
+    }
+
+    private func updateCanvasAppearance() {
+        let light = CompositorAppearance.isLight(effectiveAppearance)
+        surroundGray = light ? CompositorAppearance.lightSurroundWhite : 0.105
+        canvasShadowOpacity = light ? 0.175 : 0.35
+        checkerboardTones = light ? CompositorAppearance.lightCheckerboard : CompositorAppearance.darkCheckerboard
+    }
+
     /// The gray around the canvas, black in Canvas Only (F).
-    private var surround: CGFloat { session.canvasOnly ? 0 : 0.105 }
+    private var surround: CGFloat { session.canvasOnly ? 0 : surroundGray }
 
     override func draw(_ dirtyRect: NSRect) {
         // The grid and a text frame being dragged follow the pixels under them.
@@ -973,13 +989,13 @@ final class CanvasView: NSView {
         guard rect.intersects(bounds), rect.intersects(dirtyRect) else { return }
         context.saveGState()
         context.setShadow(offset: CGSize(width: 0, height: 3), blur: 14,
-                          color: NSColor.black.withAlphaComponent(0.35).cgColor)
+                          color: NSColor.black.withAlphaComponent(canvasShadowOpacity).cgColor)
         context.setFillColor(NSColor(white: 0.26, alpha: 1).cgColor)
         context.fill(rect)
         context.restoreGState()
         context.saveGState()
         context.clip(to: rect.intersection(dirtyRect))
-        context.setFillColor(NSColor(white: 0.30, alpha: 1).cgColor)
+        context.setFillColor(NSColor(white: checkerboardTones.base, alpha: 1).cgColor)
         context.fill(rect)
         // Work scales with the visible viewport, not document dimensions.
         let tile: CGFloat = 10
@@ -989,7 +1005,7 @@ final class CanvasView: NSView {
             let maxX = Int(ceil((visible.maxX - rect.minX) / tile))
             let minY = Int(floor((visible.minY - rect.minY) / tile))
             let maxY = Int(ceil((visible.maxY - rect.minY) / tile))
-            context.setFillColor(NSColor(white: 0.35, alpha: 1).cgColor)
+            context.setFillColor(NSColor(white: checkerboardTones.alternate, alpha: 1).cgColor)
             for row in minY..<maxY {
                 for column in minX..<maxX where (row + column).isMultiple(of: 2) {
                     context.fill(CGRect(x: rect.minX + CGFloat(column) * tile,
@@ -3046,14 +3062,16 @@ extension CanvasView {
         var frame = gray(surround).cropped(to: full)
         guard rect.intersects(full) else { return frame }
         // The document's shadow, then its checkerboard: 10-point squares from its top-left corner.
-        let shadow = CIImage(color: CIColor(red: 0, green: 0, blue: 0, alpha: 0.35)).cropped(to: rect)
+        let shadow = gray(0, alpha: canvasShadowOpacity).cropped(to: rect)
             .transformed(by: CGAffineTransform(translationX: 0, y: 3 * device)).applyingGaussianBlur(sigma: 7 * device)
         frame = shadow.composited(over: frame)
         let tile = 10 * device
-        let squares = gray(0.35).cropped(to: CGRect(x: 0, y: 0, width: tile, height: tile))
-            .composited(over: gray(0.30).cropped(to: CGRect(x: tile, y: 0, width: tile, height: tile)))
-            .composited(over: gray(0.30).cropped(to: CGRect(x: 0, y: tile, width: tile, height: tile)))
-            .composited(over: gray(0.35).cropped(to: CGRect(x: tile, y: tile, width: tile, height: tile)))
+        let base = gray(checkerboardTones.base)
+        let alternate = gray(checkerboardTones.alternate)
+        let squares = alternate.cropped(to: CGRect(x: 0, y: 0, width: tile, height: tile))
+            .composited(over: base.cropped(to: CGRect(x: tile, y: 0, width: tile, height: tile)))
+            .composited(over: base.cropped(to: CGRect(x: 0, y: tile, width: tile, height: tile)))
+            .composited(over: alternate.cropped(to: CGRect(x: tile, y: tile, width: tile, height: tile)))
         let offset = NSAffineTransform()
         offset.translateX(by: rect.minX, yBy: rect.minY)
         let checkerboard = squares.applyingFilter("CIAffineTile", parameters: [kCIInputTransformKey: offset]).cropped(to: rect)

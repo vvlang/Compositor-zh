@@ -56,7 +56,7 @@ gh release delete latest --repo vvlang/Compositor-zh --yes
 | Job | 查什么 |
 |---|---|
 | `unit` | 全部单元 + 窗口测试 |
-| `localization` | `audit-localization.sh` + `translate-missing.py --check` |
+| `localization` | `audit-localization.sh`（含 `check-rawvalues.py`）+ `translate-missing.py --check` |
 | `screenshots` | 上游加的，截图存进 artifact |
 
 `verify.yml` 是上游文件，本 fork 相对它**只多出 `localization` 这一个 job**，
@@ -150,7 +150,9 @@ L10n 那套「显示值与身份值分离」的改造（见下节）确实有效
 
 ```sh
 python3 scripts/gen-xcstrings.py       # 重新生成目录，报出待翻译条目
-bash    scripts/audit-localization.sh   # 形状检查 + 目录一致性
+bash    scripts/audit-localization.sh   # 形状检查 + 目录一致性 + 枚举 rawValue 检查 + 枚举 rawValue 检查
+python3 scripts/check-rawvalues.py          # 只查枚举的 rawValue 在不在目录里
+python3 scripts/check-rawvalues.py          # 只查枚举的 rawValue 在不在目录里
 python3 scripts/translate-missing.py --check   # 占位符完整性
 xcodebuild -project Compositor.xcodeproj -scheme Compositor \
            -destination 'platform=macOS' test
@@ -210,6 +212,12 @@ python3 scripts/translate-missing.py        # 翻译缺失的（需要 MINIMAX_A
 **目录一致性只查「键在不在、译了没译」**，查不出占位符个数或顺序被改坏——
 那类错误界面上不崩溃，只是显示错，所以 `translate-missing.py --check` 是独立的。
 
+
+**枚举的 rawValue 是另一类盲区**：提取器看不见 `case sharpen = "Sharpen"` 里的
+`"Sharpen"`，它不是界面文案，只靠 `scripts/curated.json` 手工补录。漏补的后果是
+静默的——查表查不到不报错，界面上就是「Sharpen」而不是「锐化」。
+`check-rawvalues.py` 专门盯这一类：它把每个声明了 `localizedName` 的枚举的 rawValue
+逐个对一遍目录。
 ### 占位符
 
 两种写法等价：文件里存 `%arg`（可移植），目录和运行时是 `%@`。
@@ -415,6 +423,37 @@ dc2ddca  catch the strings the first pass missed
 - **2026-11-21（1.7.0）**：同步上游 1.7.0（共 3 个提交：`f7ae463`、`8391036`、`9e6fe04`）。代码零冲突，`appcast.xml` 取本仓库。
   上游这轮为调整与滤镜面板中的数字输入框（含色彩平衡等）增加了方向键（↑/↓，配合 Shift 为 10 倍）按末位数字步进的功能，并将版本号升至 1.7.0（build 75）。未引入新界面文案。
 
+- **2026-11-28（1.7.6）**：同步上游 1.7.5 与 1.7.6（共 8 个提交）。冲突在 `GIFTimeline.swift`（上游重排了整块布局）与
+  `ProjectTabs.swift`（上游改了标签样式），两处都是取上游再把 L10n 贴回去；`appcast.xml` 取本仓库。
+  上游给 GIF 时间轴加了紧凑的播放控件，帧延时文案从 `%@ms` 改成 `%@ ms`（多一个空格）——旧键作废、新键另立。
+  新增文案 5 条。
+
+- **2026-11-29（1.8.1）**：同步上游 1.8.0 与 1.8.1（共 21 个提交），改动面 59 个文件、+2530/−361。
+  这是本 fork 至今最大的一次上游同步，也是第一次撞上「上游自己造了一个 SwiftUI 组件」这种冲突形态。
+  12 处冲突，其中 9 处是同一个形状：上游把所有分段选择器换成了新的 `CompositorSegmentedPicker`
+  （`Compositor/UI/CompositorAppearance.swift`），它在内部用 `Picker(title, selection:)`，
+  标题的类型是 `LocalizedStringKey`——**但这是上游自定义的类型，提取器认不出来**，
+  于是「Mode / Type / Shape / Curve / Channel / Mixer / Component / Upright / Quality / Format / Sample」
+  这些标题在目录里全部查不到，界面会静默显示英文。已把 `CompositorSegmentedPicker` 加进
+  `scripts/gen-xcstrings.py` 的 `HELPER_CALLS`，由调用点扫描补录标题。
+  另外这轮上游加了整套 MCP 控制（设置里的 ChatGPT / Claude / Claude Code 连接、随 app 分发的 `compositor-mcp` 小程序），
+  新增文案 47 条；同时上游给「设置」窗口加了 AppKit 标题栏，`PanelTitleBar.install` / `panelTitle`
+  这两个入口收的是 `String`，不查目录，得在调用点包 `L10n.string`。
+
+  三个这轮才暴露的坑：
+
+  1. **不要用 `git show :3:<file>` 整份取上游。** 冲突文件在索引里 stage 3 是上游的**整份文件**，
+     照抄它会连带抹掉该文件里冲突区之外的 L10n 包装（上游的基线本来就是 `Text($0.rawValue)`，
+     自动合并保住了我们的 `Text(verbatim: $0.localizedName)`）。正确做法是在工作区的自动合并结果上，
+     逐个冲突块取上游那一侧。
+  2. **同一个英文键在两处意思不同**：「Type」在文字工具的标题上是「文字」，
+     在污点修复（Spot Healing）的模式选择器上却是「类型」。目录按英文键索引，
+     两者只能共用一条译文。这个分段控件的标题不显示、只给 VoiceOver 读，
+     所以给污点修复那处另起了个键「Healing type」——源码与上游有一处一词之差，换来读起来正确。
+  3. **审计规则要跟着上游的重构改**：`ExportFormat` 这类「不翻」的例外原本靠行内出现类型名来排除，
+     上游把类型名挪到上一行之后排除就失效了。现在改成认 `Text(verbatim:)` 这个显式 opt-out——
+     作者明写「这句不翻」比按类型名排除更不容易失效。
+
 ---
 
 ## 这个 fork 改过上游什么
@@ -427,9 +466,8 @@ dc2ddca  catch the strings the first pass missed
 | About 面板 + 译者署名 | 上游没有这个面板，SwiftUI 也不会自动补 |
 | `README.zh-CN.md` 及配套文档 | 中文版文档 |
 
-**待办**：`docs/project-format.zh-CN.md` 停在版本 1–18，代码已是 1–21。上游还在持续
-改这个文档，等它稳定一轮再整体重译比现在追着改划算。同理
-`docs/writing-comp-files.zh-CN.md` 也落后于英文版（PDF 转 PNG、新的调整类型那两段
+**待办**：`docs/project-format.zh-CN.md` 已跟到版本 1–23（代码 `ProjectStore.current` 也是 23），这轮上游没再动格式。
+`docs/writing-comp-files.zh-CN.md` 还落后于英文版（PDF 转 PNG、新的调整类型那两段
 已同步过，但整体仍需通读一遍）。
 | `.github/workflows/release.yml` | 自动构建 ad-hoc DMG（上游那份需要 Developer ID 证书） |
 | `.github/workflows/verify.yml` 的 `localization` job | 本地化不报错，得单独守 |

@@ -50,6 +50,8 @@ VERBATIM_OK = {
     "Esc", "Return", "Space", "Tab", "Delete",
     # 坐标轴标签，字母本身就通用
     "X", "Y", "°", "R", "G", "B",
+    # Alpha 是技术名词，Photoshop 中文版也这么叫
+    "Alpha",
 }
 
 # 有些标题是运行时用插值拼出来的("Nudge \(direction) 1 px")。它们同时是
@@ -68,12 +70,18 @@ HELPER_CALLS = [
     "sharpenSlider", "opticsSlider", "geometrySlider", "calibrationSlider",
     "amount", "wheel", "modifyControl", "sharpenField", "opticsField",
     "dimension", "field", "swatch", "eye", "targetButton",
+    # 分段控件的标题是 LocalizedStringKey，但类型是我们自己定义的，
+    # 提取器认不出来，只能按调用点扫。
+    "CompositorSegmentedPicker",
 ]
 
 # 传给这些 helper 的第一个字符串字面量，以及 help: 标签后面的那个。
+# eye() 的文案在 name: 标签位上（shown: 才是第一个参数），所以要另抓一次——
+# 但只在 helper 的括号里抓，免得把别处的 name: "..." 也当成文案。
 HELPER_LITERAL = re.compile(
     r"\b(" + "|".join(HELPER_CALLS) + r")\s*\(\s*\"((?:[^\"\\\n]|\\.)*)\""
     r"|help:\s*\"((?:[^\"\\\n]|\\.)*)\""
+    r"|\b(?:" + "|".join(HELPER_CALLS) + r")\s*\([^)]*?\bname:\s*\"((?:[^\"\\\n]|\\.)*)\""
 )
 
 
@@ -95,8 +103,11 @@ def normalize_key(key: str) -> str:
 
 # L10n 的三个取词函数收 String.LocalizationValue,不是 NSLocalizedString 的签名,
 # 所以 xcstringstool 的 -s 登记不了它们,里面的字面量必须自己扫。
+# String(localized:) 同理:它收 String.LocalizationValue,提取器认的是
+# LocalizedStringKey 那条路。声明成 String.LocalizationValue 的常量也是查表用的键。
 # 插值一律还原成 %arg —— 本仓库里这些插值全是 String 类型。
-L10N_CALL = re.compile(r"L10n\.(?:string|name|text)\s*\(")
+L10N_CALL = re.compile(r"L10n\.(?:string|name|text)\s*\(|String\(localized:")
+LOCALIZED_VALUE = re.compile(r"String\.LocalizationValue\s*=\s*")
 # 参数里可能出现的字符串字面量。插值 \(…) 在目录里就是 %arg。
 STRING_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 INTERPOLATION = re.compile(r"\\\((?:[^()\\]|\\.|\([^()]*\))*\)")
@@ -166,17 +177,38 @@ def scan_l10n_calls() -> set[str]:
     for path in (ROOT / "Compositor").rglob("*.swift"):
         text = path.read_text(encoding="utf-8")
         for m in L10N_CALL.finditer(text):
-            open_paren = m.end() - 1
+            # L10n.string( 的匹配以 '(' 结尾，String(localized: 的匹配停在 ':' 上——
+            # 后者的开括号要往前找，否则配对会扫到整个文件后面去。
+            open_paren = text.rfind("(", 0, m.end())
+            if open_paren == -1:
+                continue
             arg = _balanced_arg(text, open_paren)
             if arg is None:
                 continue
-            for lit in STRING_LITERAL.finditer(arg):
-                raw = lit.group(1)
-                # 嵌套调用（参数里又调了 L10n.string）会扫出半截残片：
-                # 引号配对在嵌套处断掉，剩下的是语法碎片而不是文案。
-                if "L10n." in raw or "\\\\(" in raw or not re.search(r"[A-Za-z一-鿿]", raw):
-                    continue
-                keys.add(_collapse_interpolations(raw))
+            keys |= _literals_in(arg)
+        # 声明成 String.LocalizationValue 的常量也是查表用的键：
+        #   let tip: String.LocalizationValue = shown ? "Hide \\(label) in the preview" : "…"
+        # 提取器看不见它，三元里的两个键都收进来。
+        for m in LOCALIZED_VALUE.finditer(text):
+            end = text.find("\n", m.end())
+            keys |= _literals_in(text[m.end():end if end != -1 else len(text)])
+    return keys
+
+
+def _literals_in(arg: str) -> set[str]:
+    """把一段表达式里的字符串字面量收成键（插值折叠成 %arg）。"""
+    keys: set[str] = set()
+    for lit in STRING_LITERAL.finditer(arg):
+        raw = lit.group(1)
+        # 嵌套调用（参数里又调了 L10n.string）会扫出半截残片：
+        # 引号配对在嵌套处断掉，剩下的是语法碎片而不是文案。
+        # 以空格开头的是运行时拼键的碎片（`rawValue.capitalized + " canvas"`），
+        # 真正查表用的是拼好的整句，碎片本身不是键。
+        if raw.startswith(" "):
+            continue
+        if "L10n." in raw or "\\\\(" in raw or not re.search(r"[A-Za-z一-鿿]", raw):
+            continue
+        keys.add(_collapse_interpolations(raw))
     return keys
 
 
@@ -189,7 +221,7 @@ def scan_helper_calls() -> set[str]:
             if line.strip().startswith("//"):
                 continue
             for m in HELPER_LITERAL.finditer(line):
-                literal = m.group(2) or m.group(3)
+                literal = m.group(2) or m.group(3) or m.group(4)
                 if literal and ("(" not in literal or literal.startswith(".")):
                     keys.add(literal)
     return keys

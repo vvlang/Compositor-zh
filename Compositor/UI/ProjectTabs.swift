@@ -7,8 +7,11 @@ struct ProjectWorkspaceView: View {
     let applicationDelegate: CompositorApplicationDelegate
     private var workspace: ProjectWorkspace { applicationDelegate.workspace }
     var body: some View {
-        ContentView(session: workspace.current.session, applicationDelegate: applicationDelegate)
-            .id(workspace.current.id)
+        let tab = workspace.current
+        ContentView(session: tab.session, applicationDelegate: applicationDelegate)
+            .onDisappear { tab.controller.cancelGridSettings() }
+            .onChange(of: tab.session.document?.id) { tab.controller.cancelGridSettings() }
+            .id(tab.id)
             .disabled(workspace.isManaging)
             .psdConversionSheet(workspace.current.session)
             .rawDevelopSheet(workspace.current.session)
@@ -256,7 +259,7 @@ private struct NewTabDropSlot: View {
         Label("New", systemImage: "plus")
             .font(.system(size: 12, weight: .medium))
             .padding(.horizontal, 14).frame(height: 28)
-            .background(targeted ? Color.accentColor.opacity(0.3) : Color.white.opacity(0.04), in: Capsule())
+            .background(targeted ? Color.accentColor.opacity(0.3) : CompositorAppearance.ink.opacity(0.04), in: Capsule())
             .overlay(Capsule().strokeBorder(targeted ? Color.accentColor : Color.secondary,
                 style: StrokeStyle(lineWidth: targeted ? 2 : 1, dash: targeted ? [] : [4, 3])))
             .contentShape(Capsule())
@@ -335,19 +338,21 @@ private struct OverflowMenuAnchor: NSViewRepresentable {
 }
 
 struct EditorToolbarPillStyle: ButtonStyle {
-    static let fill = Color(white: 0.19)
-    static let inactiveTabFill = Color(.sRGB, white: 45.0 / 255.0)
+    static let fill = CompositorAppearance.gray(dark: 0.19, light: 0.92)
+    static let inactiveTabFill = CompositorAppearance.gray(dark: 45.0 / 255.0, light: 0.96)
+    private static let pressedFill = CompositorAppearance.gray(dark: 0.25, light: 0.87)
     static let inactiveTabText = Color.secondary.opacity(0.85)
     var circular = false
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let fill = configuration.isPressed ? Self.pressedFill : Self.fill
+        return configuration.label
             .font(.system(size: 13, weight: .medium))
             .frame(minWidth: circular ? 28 : 42)
             .frame(height: 28)
             .foregroundStyle(enabled ? Color.primary : Color.secondary)
-            .background(configuration.isPressed ? Color(white: 0.25) : Self.fill, in: Capsule())
+            .background(fill, in: Capsule())
             .contentShape(Capsule())
     }
 }
@@ -358,6 +363,7 @@ private struct ProjectTabButton: View {
     let onReorder: (TabDragPhase) -> Void
     @State private var targeted = false
     private var active: Bool { workspace.selectedID == tab.id }
+    private var inactiveText: Color { EditorToolbarPillStyle.inactiveTabText }
     private var tabFill: Color {
         if targeted { return Color.accentColor.opacity(0.3) }
         return active ? EditorToolbarPillStyle.fill : EditorToolbarPillStyle.inactiveTabFill
@@ -388,7 +394,7 @@ private struct ProjectTabButton: View {
             if workspace.canClose(tab) {
                 Button { Task { await workspace.close(tab.id) } } label: {
                     Image(systemName: "xmark").font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(active ? Color.secondary : EditorToolbarPillStyle.inactiveTabText)
+                        .foregroundStyle(active ? Color.secondary : inactiveText)
                         .frame(width: 16, height: 28)
                         .padding(.trailing, 5)
                         .contentShape(Rectangle())
@@ -397,7 +403,7 @@ private struct ProjectTabButton: View {
             }
         }
         .frame(height: 28)
-        .foregroundStyle(active ? Color.primary : EditorToolbarPillStyle.inactiveTabText)
+        .foregroundStyle(active ? Color.primary : inactiveText)
         .background(tabFill, in: Capsule())
         .overlay(Capsule().strokeBorder(targeted ? Color.accentColor : .clear, lineWidth: 2))
         // 非目标态只显示工程名，而工程名是用户的数据，不该进目录。
