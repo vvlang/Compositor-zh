@@ -192,6 +192,26 @@ final class EditorSession {
         return displayed
     }
 
+    /// What Hue/Saturation, Levels or a filter is previewing on the layer, if anything.
+    func colorPreviewImage(for id: UUID) -> CGImage? {
+        filterEdit?.previewImage(for: id) ?? levels?.previewImage(for: id) ?? hueSaturation?.previewImage(for: id)
+    }
+
+    /// The layer its effects are made from while Hue/Saturation, Levels or a filter previews on it: the preview's
+    /// pixels, drawn at `transform` (grown, for a filter that reaches past the layer's edge). A preview made on a
+    /// smaller copy has its effects scaled down with it, so a stroke keeps its width. Nil when nothing previews.
+    func colorPreviewLayer(for layer: ImageLayer, transform: LayerTransform) -> ImageLayer? {
+        guard let image = colorPreviewImage(for: layer.id), let asset = layer.asset,
+              layer.transform.size.width > 0, transform.size.width > 0 else { return nil }
+        var previewing = layer
+        previewing.asset = ImportedImage(image: image, thumbnail: asset.thumbnail, name: asset.name)
+        // The layer's pixels per point, and the preview's: their ratio is how much smaller the preview was made.
+        let full = CGFloat(asset.image.width) / layer.transform.size.width
+        let shown = CGFloat(image.width) / transform.size.width
+        if let effects = layer.effects, abs(shown / full - 1) > 0.001 { previewing.effects = effects.scaled(by: shown / full) }
+        return previewing
+    }
+
     func selectedGIFFrameIndex(for layerID: UUID) -> Int? {
         document?.layers.first(where: { $0.id == layerID }).flatMap { gifTimeline(for: $0)?.selectedFrameIndex }
     }
@@ -351,6 +371,16 @@ final class EditorSession {
     var blurMode: BlurToolMode = .liquify
     /// The Brush's two modes: Paint lays down the foreground color, Erase clears pixels away (B and E).
     var brushMode: BrushToolMode = .paint
+    /// The Brush's tip, for painting and erasing alike. Each keeps its own size: a broad airbrush and a fine pen
+    /// aren't the same brush resized.
+    var brushKind = BrushKind.airbrush {
+        didSet {
+            guard brushKind != oldValue else { return }
+            brushKindSizes[oldValue] = brushSettings.diameter
+            if let size = brushKindSizes[brushKind] { brushSettings.diameter = size }
+        }
+    }
+    @ObservationIgnored var brushKindSizes: [BrushKind: CGFloat] = [.pen: 6, .pencil: 4]
     /// The tool rail's icon, which follows the mode a tool is in.
     func symbol(for tool: NavigationTool) -> String {
         tool == .brush && brushMode == .erase ? "eraser" : tool.symbol

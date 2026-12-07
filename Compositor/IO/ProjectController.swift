@@ -463,12 +463,19 @@ final class ProjectController {
         return await confirmReplacement()
     }
 
+    /// What the close prompt calls the document: the saved project, or before that the name its tab shows (the image
+    /// it was opened from, an artboard's, or Untitled), so it never asks about an Untitled the tab doesn't show.
+    var savePromptName: String {
+        session.projectURL?.lastPathComponent
+            ?? workspace?.tabs.first { $0.controller === self }?.title ?? L10n.string("Untitled")
+    }
+
     private func confirmReplacement() async -> Bool {
         // A save still writing finishes before the project can be closed or replaced, so its file is never cut short.
         await finishWriting()
         guard session.isModified, session.document != nil else { return true }
         let alert = NSAlert()
-        alert.messageText = L10n.string("Save changes to \(session.projectURL?.lastPathComponent ?? L10n.string("Untitled"))?")
+        alert.messageText = L10n.string("Save changes to \(savePromptName)?")
         alert.informativeText = L10n.string("Your changes will be lost if you don’t save them.")
         alert.addButton(withTitle: L10n.string("Save"))
         alert.addButton(withTitle: L10n.string("Cancel"))
@@ -541,7 +548,7 @@ final class ProjectController {
 /// What File › Export As… writes.
 enum ExportFormat: String, CaseIterable {
     // In the order Export As lists them: GIF after PDF, as fewer need it.
-    case png = "PNG", jpeg = "JPEG", tiff = "TIFF", pdf = "PDF", gif = "GIF", exr = "EXR"
+    case png = "PNG", jpeg = "JPEG", webp = "WebP", tiff = "TIFF", pdf = "PDF", gif = "GIF", exr = "EXR"
     /// Layers packed into a PNG's red, green, blue and alpha, for game textures (see `ChannelPack`).
     case channelPack = "Channel Pack"
     /// The layers, for Photoshop and After Effects (see `PSDWriter`). Last, as an interchange format.
@@ -550,6 +557,7 @@ enum ExportFormat: String, CaseIterable {
         switch self {
         case .png, .channelPack: .png
         case .jpeg: .jpeg
+        case .webp: .webP
         case .gif: .gif
         case .tiff: .tiff
         case .pdf: .pdf

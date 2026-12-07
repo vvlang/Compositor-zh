@@ -237,7 +237,10 @@ final class ProjectWorkspace {
             selectedID = tab.id
             await tab.session.importImages([url], at: point)
             // A document begun from this image is named after it until it's saved, as an opened project is.
-            if tab.session.sourceImageURL == url { tab.defaultName = url.deletingPathExtension().lastPathComponent }
+            if tab.session.sourceImageURL == url {
+                tab.defaultName = url.deletingPathExtension().lastPathComponent
+                tab.localizedDefaultName = nil
+            }
         }
     }
     func receiveProviders(_ providers: [NSItemProvider], into destination: UUID? = nil, at point: CGPoint? = nil) async {

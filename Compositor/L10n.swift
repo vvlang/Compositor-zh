@@ -68,6 +68,10 @@ extension BrushToolMode {
     var localizedName: String { L10n.name(rawValue) }
 }
 
+extension BrushKind {
+    var localizedName: String { L10n.name(rawValue) }
+}
+
 extension BlurToolMode {
     var localizedName: String { L10n.name(rawValue) }
 }

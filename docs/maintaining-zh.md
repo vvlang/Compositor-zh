@@ -484,6 +484,10 @@ dc2ddca  catch the strings the first pass missed
 - **2026-12-03（1.8.2）**：同步上游 1.8.2（共 4 个提交：`b869f87`、`48bc310`、`1a0e060`、`f581f6f`）。代码零冲突，`appcast.xml` 取本仓库。
   上游这轮改进了 MCP 调整图层的参数暴露、嵌套局部更新与非法字段报错，并优化了 PSD 导出时的内存占用（逐图层写出，仅保留约一份像素拷贝），将版本号升至 `1.8.2`（build 84）。未引入新界面文案，工程格式版本仍为 23。
 
+- **2026-12-07（1.9.2）**：同步上游 1.8.3 / 1.9 / 1.9.1 / 1.9.2（共 24 个提交，`f581f6f..ceca442`）。9 个冲突文件（`appcast.xml` 取本仓库，其余 8 个 Swift 文件取上游逻辑并补回 `L10n` 包装）。
+  上游这轮带来了 WebP 导出（内嵌 libwebp 1.6.0 编码器）、16 位 PSD 导入、画笔「钢笔 / 铅笔」模式（`BrushKind`）、图层「填充（Fill）」效果与 PSD 图层效果导入（工程格式升至 **v24**）、涂抹/液化松手提速、图层效果单步撤销与带效果图层实时预览优化。
+  本地化适配要点：为 `BrushKind` 补 `localizedName` 并把 `BrushControls.swift` 的 `Label(kind.rawValue, ...)` 改为 `kind.localizedName`；将 `ExportAsSheet.swift` 新增的 WebP 无损三元表达式改为走 `L10n.string`；`ProjectController.savePromptName` 改取 `tab.title` 以保证中文关闭提示名一致；同时修掉 `ProjectWorkspace.receive` 打开图片作为文档时未清空 `tab.localizedDefaultName`（导致标签名一直显示「未命名」）的遗留 bug；同步更新 `SavePromptNameTests` 与 `FillEffectTests` 中的英文断言。新增译文 7 条（含 3 个 `BrushKind` 枚举值），废弃旧导出提示 1 条；同步更新 `docs/project-format.zh-CN.md` 至版本 1–24。
+
 ---
 
 ## 这个 fork 改过上游什么
@@ -496,7 +500,7 @@ dc2ddca  catch the strings the first pass missed
 | About 面板 + 译者署名 | 上游没有这个面板，SwiftUI 也不会自动补 |
 | `README.zh-CN.md` 及配套文档 | 中文版文档 |
 
-**待办**：`docs/project-format.zh-CN.md` 已跟到版本 1–23（代码 `ProjectStore.current` 也是 23），这轮上游没再动格式。
+**待办**：`docs/project-format.zh-CN.md` 已跟到版本 1–24（代码 `ProjectManifest.current` 也是 24）。
 `docs/writing-comp-files.zh-CN.md` 还落后于英文版（PDF 转 PNG、新的调整类型那两段
 已同步过，但整体仍需通读一遍）。
 | `.github/workflows/release.yml` | 自动构建 ad-hoc DMG（上游那份需要 Developer ID 证书） |

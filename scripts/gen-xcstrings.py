@@ -57,7 +57,7 @@ VERBATIM_OK = {
 # 有些标题是运行时用插值拼出来的("Nudge \(direction) 1 px")。它们同时是
 # ShortcutDefinition.id 的一部分,所以必须保持英文,也必须逐个展开成完整短语——
 # 目录里不可能有一个叫 "Nudge %@ 1 px" 的键,因为运行时会先填进 "Left" 再查表。
-LAYER_EFFECT_KINDS = ["Stroke", "Drop Shadow", "Color Overlay", "Inner Shadow", "Outer Glow", "Inner Glow"]
+LAYER_EFFECT_KINDS = ["Stroke", "Drop Shadow", "Color Overlay", "Inner Shadow", "Outer Glow", "Inner Glow", "Fill"]
 ADJUSTMENT_KINDS = ["Hue/Saturation", "Levels", "Curves", "Exposure", "Gradient Map", "Grain",
                     "Add Noise", "Gaussian Blur", "Motion Blur", "Invert", "Black & White", "Color Balance"]
 DIRECTIONS = ["Left", "Right", "Up", "Down"]

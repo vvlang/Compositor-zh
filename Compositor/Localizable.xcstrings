@@ -639,6 +639,17 @@
         }
       }
     },
+    "Airbrush": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喷枪"
+          }
+        }
+      }
+    },
     "Align": {
       "extractionState": "manual",
       "localizations": {
@@ -976,6 +987,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "纵横比"
+          }
+        }
+      }
+    },
+    "At 100%, WebP is lossless: every pixel is kept, as in a PNG.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100% 品质时 WebP 为无损压缩：保留每个像素，与 PNG 一致。"
           }
         }
       }
@@ -7690,6 +7712,17 @@
         }
       }
     },
+    "Lossless": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无损"
+          }
+        }
+      }
+    },
     "Low": {
       "extractionState": "manual",
       "localizations": {
@@ -9340,13 +9373,13 @@
         }
       }
     },
-    "Other formats: TIFF, PDF and GIF%@, Channel Pack for game textures, and PSD to keep the layers for Photoshop": {
+    "Other formats: WebP for the web, TIFF, PDF and GIF%@, Channel Pack for game textures, and PSD to keep the layers for Photoshop": {
       "extractionState": "extracted",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "其他格式：TIFF、PDF 和 GIF%@，用于游戏贴图的通道打包，以及为 Photoshop 保留图层的 PSD"
+            "value": "其他格式：用于网页的 WebP、TIFF、PDF 和 GIF%@，用于游戏贴图的通道打包，以及为 Photoshop 保留图层的 PSD"
           }
         }
       }
@@ -9549,6 +9582,17 @@
         }
       }
     },
+    "Pen": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "钢笔"
+          }
+        }
+      }
+    },
     "Pen pressure sets the opacity: a light touch paints fainter, up to the brush’s Opacity": {
       "extractionState": "manual",
       "localizations": {
@@ -9567,6 +9611,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "笔压决定尺寸：轻触画出更细的线"
+          }
+        }
+      }
+    },
+    "Pencil": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "铅笔"
           }
         }
       }
@@ -12658,6 +12713,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "2012 年的响应。校准达到版本 6 所用强度的大部分。"
+          }
+        }
+      }
+    },
+    "The Airbrush is soft, with Hardness to firm it up. The Pen lays smooth ink that tapers; the Pencil lays graphite that builds up on the paper’s grain": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喷枪笔触柔和，可通过硬度调硬。钢笔画出带笔锋的顺滑墨线；铅笔在纸张纹理上叠加石墨质感"
           }
         }
       }
