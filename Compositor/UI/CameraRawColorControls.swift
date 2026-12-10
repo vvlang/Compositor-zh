@@ -133,6 +133,9 @@ struct CameraRawCurveControls: View {
             TextField(label, value: Binding(get: { raw.curve[keyPath: key] }, set: { value in update { $0.curve[keyPath: key] = value } }),
                       format: .number.precision(.fractionLength(0...0)))
                 .frame(width: 48).help(hint)
+                .arrowSteps(value: { raw.curve[keyPath: key] }, change: { stepped in
+                    update { $0.curve[keyPath: key] = min(range.upperBound, max(range.lowerBound, stepped.rounded())) }
+                })
         }
     }
 
@@ -327,6 +330,9 @@ struct CameraRawMixerControls: View {
             TextField(CameraRawMixerSettings.names[index], value: Binding(get: { raw.mixer[keyPath: key][index] }, set: { value in update { $0.mixer[keyPath: key][index] = value } }),
                       format: .number.precision(.fractionLength(0...0)))
                 .frame(width: 48).help(help)
+                .arrowSteps(value: { raw.mixer[keyPath: key][index] }, change: { stepped in
+                    update { $0.mixer[keyPath: key][index] = min(100, max(-100, stepped.rounded())) }
+                })
         }
     }
 

@@ -359,6 +359,9 @@ struct CameraRawControls: View {
                       format: .number.precision(.fractionLength(0...decimals)))
                 .frame(width: 56).textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing)
                 .help(hint)
+                .arrowSteps(ArrowStep.step(in: range), value: { raw[keyPath: key] }, change: { stepped in
+                    assign(key, min(range.upperBound, max(range.lowerBound, (stepped * step).rounded() / step)), clipping: nil)
+                })
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: label))

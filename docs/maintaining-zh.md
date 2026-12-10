@@ -488,6 +488,9 @@ dc2ddca  catch the strings the first pass missed
   上游这轮带来了 WebP 导出（内嵌 libwebp 1.6.0 编码器）、16 位 PSD 导入、画笔「钢笔 / 铅笔」模式（`BrushKind`）、图层「填充（Fill）」效果与 PSD 图层效果导入（工程格式升至 **v24**）、涂抹/液化松手提速、图层效果单步撤销与带效果图层实时预览优化。
   本地化适配要点：为 `BrushKind` 补 `localizedName` 并把 `BrushControls.swift` 的 `Label(kind.rawValue, ...)` 改为 `kind.localizedName`；将 `ExportAsSheet.swift` 新增的 WebP 无损三元表达式改为走 `L10n.string`；`ProjectController.savePromptName` 改取 `tab.title` 以保证中文关闭提示名一致；同时修掉 `ProjectWorkspace.receive` 打开图片作为文档时未清空 `tab.localizedDefaultName`（导致标签名一直显示「未命名」）的遗留 bug；同步更新 `SavePromptNameTests` 与 `FillEffectTests` 中的英文断言。新增译文 7 条（含 3 个 `BrushKind` 枚举值），废弃旧导出提示 1 条；同步更新 `docs/project-format.zh-CN.md` 至版本 1–24。
 
+- **2026-12-10（1.9.3）**：同步上游 1.9.3（共 8 个提交，`ceca442..4ffa040`，build 89）。6 个冲突文件（`appcast.xml` 取本仓库；`HueSaturation.swift` 取上游；4 个 `CameraRaw*Controls.swift` 保留本地化 `.help(hint)` 并接入上游新增的 `.arrowSteps(...)`）。
+  上游这轮为所有调色/设置面板数字框补齐 ↑/↓（Shift 10 倍）步进，为滤镜面板与「色相/饱和度」面板加入独立的面板内撤销/重做（⌘Z / ⇧⌘Z），为体积光/RGB 分离/渐进模糊选点加上十字准星，并修复 Shift 直线画笔松手尾线问题。未引入新界面文案，工程格式版本仍为 24。
+
 ---
 
 ## 这个 fork 改过上游什么

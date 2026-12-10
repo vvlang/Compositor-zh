@@ -53,6 +53,31 @@ struct CompositorApp: App {
                             }
                         }
                             .configuredKeyboardShortcut("z", modifiers: [.command, .shift])
+                    } else if session.filterEdit != nil {
+                        // A filter's panel has its own undo, of its settings, apart from the document's. A field being
+                        // typed in gives up its typing first, so it shows the settings undone.
+                        Button("Undo") {
+                            NSApp.keyWindow?.makeFirstResponder(nil)
+                            session.undoFilterChange()
+                        }
+                            .configuredKeyboardShortcut("z").disabled(!session.canUndoFilterChange)
+                        Button("Redo") {
+                            NSApp.keyWindow?.makeFirstResponder(nil)
+                            session.redoFilterChange()
+                        }
+                            .configuredKeyboardShortcut("z", modifiers: [.command, .shift]).disabled(!session.canRedoFilterChange)
+                    } else if session.hueSaturation != nil {
+                        // Hue/Saturation's panel undoes its own settings too.
+                        Button("Undo") {
+                            NSApp.keyWindow?.makeFirstResponder(nil)
+                            session.undoHueSaturationChange()
+                        }
+                            .configuredKeyboardShortcut("z").disabled(!session.canUndoHueSaturationChange)
+                        Button("Redo") {
+                            NSApp.keyWindow?.makeFirstResponder(nil)
+                            session.redoHueSaturationChange()
+                        }
+                            .configuredKeyboardShortcut("z", modifiers: [.command, .shift]).disabled(!session.canRedoHueSaturationChange)
                     } else {
                         // 三元表达式在 Swift 里只能是 String，拿不到 LocalizedStringKey，
                         // 所以这里用 label 闭包显式取词。

@@ -103,6 +103,10 @@ struct LevelsSheet: View {
                 .scrubbable(sensitivity: decimals == 0 ? 1 : 0.01, value: binding, range: range)
             TextField(label, value: binding, format: .number.precision(.fractionLength(decimals)))
                 .textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).frame(width: 80)
+                .arrowSteps(ArrowStep.step(in: range), value: { binding.wrappedValue }, change: { stepped in
+                    let step = pow(10, Double(decimals))
+                    binding.wrappedValue = min(range.upperBound, max(range.lowerBound, (stepped * step).rounded() / step))
+                })
                 .accessibilityIdentifier("levels\(name.replacingOccurrences(of: " ", with: ""))")
         }
     }
