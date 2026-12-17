@@ -491,6 +491,9 @@ dc2ddca  catch the strings the first pass missed
 - **2026-12-10（1.9.3）**：同步上游 1.9.3（共 8 个提交，`ceca442..4ffa040`，build 89）。6 个冲突文件（`appcast.xml` 取本仓库；`HueSaturation.swift` 取上游；4 个 `CameraRaw*Controls.swift` 保留本地化 `.help(hint)` 并接入上游新增的 `.arrowSteps(...)`）。
   上游这轮为所有调色/设置面板数字框补齐 ↑/↓（Shift 10 倍）步进，为滤镜面板与「色相/饱和度」面板加入独立的面板内撤销/重做（⌘Z / ⇧⌘Z），为体积光/RGB 分离/渐进模糊选点加上十字准星，并修复 Shift 直线画笔松手尾线问题。未引入新界面文案，工程格式版本仍为 24。
 
+- **2026-12-18（1.9.5）**：同步上游 1.9.4 与 1.9.5（共 18 个提交，`4ffa040..79ef208`，build 91）。仅 2 个冲突文件（`appcast.xml` 取本仓库；`ContentView.swift` 在 `toolHint` 中补入透视裁剪提示并保留 `Text(verbatim: toolHint)`）。
+  上游这轮新增网格变形（Mesh Warp，带固定控制点、贝塞尔手柄与平滑衰减）、透视裁剪（Perspective Crop）、像素化滤镜（Pixelate）、内容识别填充排除区域与自适应扩图，以及 MCP `import_media` 无人值守 RAW 导入（同步更新了 `docs/mcp.zh-CN.md`）。顺带将 `CropControls.swift` 比例菜单中的 Free / Canvas / Perspective 走 `L10n.name` 显示（底层 `.tag` 保持英文）。新增译文 13 条（含 `FilterKind.pixelate` 及 `Perspective Crop` / `Warp Layer` 撤销名），工程格式版本仍为 24。
+
 ---
 
 ## 这个 fork 改过上游什么

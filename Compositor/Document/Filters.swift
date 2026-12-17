@@ -13,6 +13,7 @@ nonisolated enum FilterKind: String, CaseIterable, Sendable {
     case addNoise = "Add Noise"
     case vignette = "Vignette"
     case bloomGlow = "Bloom / Glow"
+    case pixelate = "Pixelate"
     case dither = "Dither"
     case scanlines = "Scanlines"
     case rgbSplit = "RGB Split"
@@ -70,6 +71,8 @@ nonisolated enum BackgroundQuality: String, CaseIterable, Sendable {
 
 /// Every filter's settings; each filter reads only its own.
 nonisolated struct FilterSettings: Equatable, Sendable {
+    /// Rectangles in the fill preview's unit square, local to this edit.
+    var fillExclusions: [CGRect] = []
     /// Gaussian Blur radius in layer pixels (the blur's standard deviation), 0.1–250.
     var radius: Double = 5
     /// Gaussian Blur keeps every pixel's transparency: only the colors blur, from the layer's own pixels, so its
@@ -147,6 +150,8 @@ nonisolated struct FilterSettings: Equatable, Sendable {
     var colorBalance = ColorBalanceSettings()
     var dither = DitherSettings()
     var scanlines = ScanlinesSettings()
+    /// Pixelate: a block's side, in canvas pixels.
+    var pixelSize: Double = 16
     var cameraRaw = CameraRawSettings()
     /// Remove Background: Basic is the quick subject mask; Advanced refines it (see the three settings below).
     var backgroundQuality: BackgroundQuality = .basic
@@ -193,6 +198,7 @@ nonisolated struct FilterSettings: Equatable, Sendable {
         result.refineEdges = clamp(refineEdges, 0...40, 12)
         result.matteContrast = clamp(matteContrast, 0...100, 25)
         result.shiftEdge = clamp(shiftEdge, -10...10, 0)
+        result.pixelSize = clamp(pixelSize, Pixelate.sizeRange, 16)
         result.exposure = exposure.normalized
         result.gradientMap = gradientMap.normalized
         result.grain = grain.normalized
@@ -360,6 +366,11 @@ nonisolated enum PixelFilter {
         case .grain: image = try settings.grain.apply(job.image, unitsPerPixel: 1 / job.scale, seed: job.seed)
         case .dither: image = try settings.dither.apply(job.image)
         case .scanlines: image = try settings.scanlines.apply(job.image)
+        case .pixelate:
+            // The canvas's grid in this image's pixels: its corner, and a canvas pixel's width here.
+            let toPixels = job.mapping.inverted()
+            image = try Pixelate.apply(job.image, cell: settings.pixelSize * hypot(toPixels.a, toPixels.b),
+                                       origin: CGPoint.zero.applying(toPixels))
         case .removeBackground:
             image = try SubjectRemoval.run(job.image, settings: settings)
         case .contentAwareFill:
@@ -761,8 +772,9 @@ final class FilterEdit {
         -> (mapping: CGAffineTransform, previewSource: CGImage, previewScale: CGFloat, previewMapping: CGAffineTransform) {
         let mapping = BrushRaster.pixelToDocument(placed, width: source.width, height: source.height)
         // Camera Raw keeps native detail throughout slider drags. Noise, grain, dither and scanlines also need
-        // full-size pixels: made on a smaller copy they would look coarser once enlarged.
-        let factor = [.cameraRaw, .addNoise, .grain, .dither, .scanlines, .contentAwareFill, .removeBackground].contains(kind)
+        // full-size pixels: made on a smaller copy they would look coarser once enlarged. Pixelate's blocks would land
+        // a pixel or so off the ones OK makes.
+        let factor = [.cameraRaw, .addNoise, .grain, .dither, .scanlines, .pixelate, .contentAwareFill, .removeBackground].contains(kind)
             ? 1 : min(1, previewLimit / CGFloat(max(source.width, source.height)))
         guard factor < 1 else { return (mapping, source, 1, mapping) }
         let w = max(1, Int(CGFloat(source.width) * factor)), h = max(1, Int(CGFloat(source.height) * factor))
@@ -989,8 +1001,12 @@ extension EditorSession {
             catch { brushError = error.localizedDescription }
         }
         if previewAdjustmentEditing(preview: preview) { return }
-        if edit.kind.isAutomatic, edit.preparedPreview != nil, edit.preparedSettings == edit.settings { brushRevision += 1; return }
-        guard preview else {
+        if edit.kind == .contentAwareFill && !preview {
+            // Keep the full-resolution fill ready for OK even with Preview off.
+            brushRevision += 1
+        }
+        if edit.kind.isAutomatic, edit.previewTask == nil, edit.preparedPreview != nil, edit.preparedSettings == edit.settings { brushRevision += 1; return }
+        guard preview || edit.kind == .contentAwareFill else {
             edit.pending = nil; edit.preparedPreview = nil; brushRevision += 1
             return
         }
@@ -1125,7 +1141,10 @@ extension EditorSession {
             || (edit.kind == .cameraRaw && rendered.cameraRaw.isIdentity) { cancelFilter(); return }
         edit.committing = true
         edit.previewTask?.cancel()
-        if edit.kind != .cameraRaw { filterSettings = edit.settings }
+        if edit.kind != .cameraRaw {
+            filterSettings = edit.settings
+            filterSettings.fillExclusions = []
+        }
         if edit.kind.repeatsAsLastFilter { lastFilter = edit.kind }
         isProjectBusy = true
         // The preview stays up until the result is on the layer, so the canvas never flashes the original.

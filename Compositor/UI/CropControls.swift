@@ -6,17 +6,19 @@ struct CropControls: View {
     @Bindable var session: EditorSession
     @State private var showsCustomRatio = false
     @State private var customRatio = "4:5"
-    private let ratioGroups = [["Free", "Canvas"], ["1:1"], ["4:3", "16:9", "2.39:1"], ["3:4", "9:16"]]
+    private let ratioGroups = [["Free", "Canvas", "Perspective"], ["1:1"], ["4:3", "16:9", "2.39:1"], ["3:4", "9:16"]]
     private var ratios: [String] { ratioGroups.flatMap { $0 } }
 
     var body: some View {
         HStack(spacing: 14) {
             Text("Crop").font(ToolHeaderStyle.titleFont)
             Picker("Ratio", selection: ratioSelection) {
-                // Grouped by shape: free and the canvas's own proportions, square, wide, tall.
+                // Grouped by shape: general choices, square, wide, tall.
                 ForEach(ratioGroups.indices, id: \.self) { index in
                     if index > 0 { Divider() }
-                    ForEach(ratioGroups[index], id: \.self) { Text($0) }
+                    ForEach(ratioGroups[index], id: \.self) { choice in
+                        Text(verbatim: ["Free", "Canvas", "Perspective"].contains(choice) ? L10n.name(choice) : choice).tag(choice)
+                    }
                 }
                 if !ratios.contains(session.cropRatioChoice) {
                     Text(session.cropRatioChoice).tag(session.cropRatioChoice)
@@ -44,7 +46,9 @@ struct CropControls: View {
                         }
                     }.padding(16).frame(width: 280)
                 }
-            if let rect = session.cropRect {
+            if let corners = session.cropCorners, let size = PerspectiveCrop.size(of: corners) {
+                Text("\(Int(size.width)) × \(Int(size.height)) px").monospacedDigit()
+            } else if let rect = session.cropRect {
                 Text("\(Int(rect.width)) × \(Int(rect.height)) px").monospacedDigit()
             }
             Spacer()

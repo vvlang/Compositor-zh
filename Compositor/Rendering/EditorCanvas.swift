@@ -469,6 +469,7 @@ final class CanvasView: NSView {
         return (mode, NSCursor(image: image, hotSpot: hotSpot))
     })
     private var displayedCropRect: CGRect?
+    private var displayedCropCorners: [CGRect] = []
     private var displayedTransformGeometry: TransformOverlayGeometry?
     private var hoverTrackingArea: NSTrackingArea?
     /// The rotate pointer: a curved double arrow wrapped around the corner it's beside, turned to face out from the
@@ -647,6 +648,7 @@ final class CanvasView: NSView {
         let textStyle: LayerTextStyle?
         let textTransform: LayerTransform?
         /// The mask shown by itself, which may be one the composite doesn't draw (disabled, or a folder's).
+        let mesh: WarpMesh?
         let maskAlone: ObjectIdentifier?
     }
 
@@ -681,7 +683,7 @@ final class CanvasView: NSView {
                 DisplayState.FolderMask(id: $0.id, maskID: $0.mask?.enabledImage.map { ObjectIdentifier($0) },
                                         transform: session.displayedTransform(for: $0))
             }, textStyle: session.textDraft?.style, textTransform: session.textDraft == nil ? nil : inlineTextEditor?.shownTransform,
-            maskAlone: session.maskAloneLayer?.mask.map { ObjectIdentifier($0.asset.image) })
+            mesh: session.transformEdit?.mesh, maskAlone: session.maskAloneLayer?.mask.map { ObjectIdentifier($0.asset.image) })
         var changed = false
         if displayedState != state {
             if let previous = displayedState, previous.documentID == state.documentID,
@@ -730,7 +732,10 @@ final class CanvasView: NSView {
                 if placingOnCanvas { NSCursor.crosshair.set() } else { restoreToolCursor() }
             }
         }
-        if displayedCropRect != transformOverlay.cropViewRect {
+        // A perspective corner can move without changing the frame's bounds.
+        let corners = transformOverlay.cropCornerRegions
+        if displayedCropRect != transformOverlay.cropViewRect || displayedCropCorners != corners {
+            displayedCropCorners = corners
             displayedCropRect = transformOverlay.cropViewRect
             window?.invalidateCursorRects(for: self)
         }
@@ -1655,6 +1660,13 @@ final class CanvasView: NSView {
         }
         addCursorRect(bounds, cursor: toolCursor)
         guard session.tool == .crop, !spaceHeld else { return }
+        if session.cropPerspective {
+            for region in transformOverlay.cropCornerRegions {
+                let rect = region.intersection(bounds)
+                if !rect.isEmpty && !rect.isNull { addCursorRect(rect, cursor: Self.distortCursor) }
+            }
+            return
+        }
         let positions: [NSCursor.FrameResizePosition] = [.topLeft, .top, .topRight, .right, .bottomRight, .bottom, .bottomLeft, .left]
         for region in transformOverlay.cropResizeRegions.reversed() {
             let rect = region.rect.intersection(bounds)
@@ -1846,6 +1858,13 @@ final class CanvasView: NSView {
         if let dragCursor { return dragCursor }
         guard !spaceHeld else { return .openHand }
         guard !session.isProjectBusy, !session.isImporting else { return .arrow }
+        if let mesh = session.transformEdit?.mesh {
+            guard let target = transformOverlay.meshHit(point) else { return .arrow }
+            if case .control(let i) = target, mesh.pins.contains(i), !flags.contains(.option) {
+                return .operationNotAllowed
+            }
+            return Self.distortCursor
+        }
         let duplicate = flags.contains(.option)
         if let geometry = transformOverlay.geometry, let hit = geometry.hit(point) {
             switch hit {
@@ -2071,6 +2090,10 @@ final class CanvasView: NSView {
         } else if session.tool == .crop {
             beginCropDrag(at: point)
         } else if session.tool == .move {
+            if session.transformEdit?.mesh != nil {
+                beginTransformDrag(at: point, modifiers: event.modifierFlags)
+                return
+            }
             // Double-click live text to edit it, without switching to the Type tool first.
             if event.clickCount >= 2, beginLiveTextEdit(at: point) { return }
             if beginGuideDrag(at: point) { return }
@@ -2211,6 +2234,16 @@ final class CanvasView: NSView {
         if let drag = transformDrag, let document = session.document {
             dragCursor?.set()
             let pixel = session.viewport.documentPoint(from: point, documentSize: document.size)
+            if let warp = drag.meshDrag {
+                var delta = WarpMesh.Vector(pixel.x - drag.start.x, pixel.y - drag.start.y)
+                if event.modifierFlags.contains(.shift) {
+                    if abs(delta.x) > abs(delta.y) { delta.y = 0 } else { delta.x = 0 }
+                }
+                session.transformEdit?.mesh = warp.mesh.moved(warp.target, by: delta)
+                transformOverlay.needsDisplay = true
+                needsDisplay = true
+                return
+            }
             if duplicatesTransformOnDrag {
                 duplicatesTransformOnDrag = false
                 session.beginDuplicateTransform()
@@ -2838,15 +2871,26 @@ final class CanvasView: NSView {
         let pixel = session.viewport.documentPoint(from: point, documentSize: document.size)
         let rect = session.visibleCropRect ?? CGRect(origin: pixel, size: .zero)
         let mode: CropDrag.Mode
-        if let region = transformOverlay.cropResizeRegions.first(where: { $0.rect.contains(point) }) {
+        let corners = session.visibleCropCorners
+        if let corners {
+            // Perspective: a corner moves on its own, inside moves them all, and outside starts a new frame.
+            let shape = CGMutablePath()
+            shape.addLines(between: corners)
+            shape.closeSubpath()
+            if let index = transformOverlay.cropCornerRegions.firstIndex(where: { $0.contains(point) }) {
+                mode = .corner(index)
+            } else if shape.contains(pixel) { mode = .move }
+            else { mode = .create; session.cropRect = nil; session.cropCorners = nil }
+        } else if let region = transformOverlay.cropResizeRegions.first(where: { $0.rect.contains(point) }) {
             mode = .resize(region.index)
         } else if session.cropRect?.contains(pixel) == true,
                   rect != CGRect(origin: .zero, size: document.size) { mode = .move }
         else { mode = .create; session.cropRect = nil }
-        cropDrag = CropDrag(start: pixel, original: rect, mode: mode)
+        cropDrag = CropDrag(start: pixel, original: rect, mode: mode, corners: corners)
         let targets = session.cropSnapTargets()
         cropSnap = CropSnap(xs: targets.xs, ys: targets.ys, tolerance: Self.cropSnapDistance / max(session.viewport.pointsPerPixel, 0.0001))
-        dragCursor = .current
+        if case .corner = mode { dragCursor = Self.distortCursor }
+        else { dragCursor = .current }
         cursorLockWindow = window
         cursorLockWindow?.disableCursorRects()
         dragCursor?.set()
@@ -2856,6 +2900,7 @@ final class CanvasView: NSView {
     /// fixed, and edges snap to nearby layer and canvas edges unless Control is held.
     private func dragCrop(_ drag: CropDrag, to point: CGPoint, flags: NSEvent.ModifierFlags, documentSize: CGSize) {
         let pixel = session.viewport.documentPoint(from: point, documentSize: documentSize)
+        if let corners = drag.updatedCorners(to: pixel) { return session.setCropCorners(corners) }
         let symmetric = flags.contains(.option)
         var next = drag.updated(to: pixel, ratio: session.cropRatio, symmetric: symmetric)
         if let cropSnap, session.snappingEnabled, !flags.contains(.control) {
@@ -2904,6 +2949,21 @@ final class CanvasView: NSView {
     private func beginTransformDrag(at point: CGPoint, modifiers: NSEvent.ModifierFlags) {
         guard session.canEditLayers || session.transformEdit != nil, let document = session.document else { return }
         let pixel = session.viewport.documentPoint(from: point, documentSize: document.size)
+        if let edit = session.transformEdit, var mesh = edit.mesh {
+            guard let target = transformOverlay.meshHit(point) else { return }
+            if case .control(let i) = target {
+                if modifiers.contains(.option), i < 16 {
+                    if !mesh.pins.insert(i).inserted { mesh.pins.remove(i) }
+                    session.transformEdit?.mesh = mesh
+                    transformOverlay.needsDisplay = true
+                    return
+                }
+                guard !mesh.pins.contains(i) else { return }
+            }
+            transformDrag = TransformDrag(original: edit.draft, start: pixel, mode: .move, meshDrag: (mesh, target))
+            dragCursor = Self.distortCursor
+            return
+        }
         var mode = transformOverlay.geometry?.hit(point)
         if mode == nil, let target = transformPressLayer(at: pixel, flags: modifiers) {
             // Cmd-Shift-click adds the layer under the pointer to the selection (and takes it out again); Cmd-click

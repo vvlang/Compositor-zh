@@ -393,7 +393,9 @@ struct ContentView: View {
         case .gradient:
             return L10n.string("Drag to draw · Drag ends to adjust · Shift 45° · 1–0 opacity · Enter apply · Escape cancel")
         case .crop:
-            return L10n.string("Drag to crop · Enter apply · Escape cancel · Space to pan")
+            return session.cropPerspective
+                ? L10n.string("Drag each corner onto the edge of something square · Drag inside to move · Enter apply · Escape cancel")
+                : L10n.string("Drag to crop · Enter apply · Escape cancel · Space to pan")
         case .move:
             return L10n.string("Drag to move · Handles to resize · Circle to rotate · 1–0 layer opacity · Space to pan")
         case .hand:
