@@ -63,7 +63,10 @@ struct CommandPaletteTests {
     @Test func realMenuBarRunsItsCommands() async throws {
         func shown(_ key: String) -> String { String(localized: String.LocalizationValue(key)) }
         let bar = try #require(NSApp.mainMenu)
-        func entries() -> [CommandPaletteEntry] { CommandPaletteMenu.entries(in: bar, skipping: CommandPaletteController.skipped) }
+        let session = EditorSession()
+        func entries() -> [CommandPaletteEntry] {
+            CommandPaletteMenu.entries(in: bar, skipping: CommandPaletteController.skipped, for: session, filters: .shared)
+        }
         let viewItem = "Pixel Grid (800% and above)"
         func viewMenu() -> NSMenu? { bar.items.first { $0.submenu?.items.contains { $0.title == shown(viewItem) } == true }?.submenu }
         func gridState() -> NSControl.StateValue? {

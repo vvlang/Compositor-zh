@@ -494,6 +494,10 @@ dc2ddca  catch the strings the first pass missed
 - **2026-12-18（1.9.5）**：同步上游 1.9.4 与 1.9.5（共 18 个提交，`4ffa040..79ef208`，build 91）。仅 2 个冲突文件（`appcast.xml` 取本仓库；`ContentView.swift` 在 `toolHint` 中补入透视裁剪提示并保留 `Text(verbatim: toolHint)`）。
   上游这轮新增网格变形（Mesh Warp，带固定控制点、贝塞尔手柄与平滑衰减）、透视裁剪（Perspective Crop）、像素化滤镜（Pixelate）、内容识别填充排除区域与自适应扩图，以及 MCP `import_media` 无人值守 RAW 导入（同步更新了 `docs/mcp.zh-CN.md`）。顺带将 `CropControls.swift` 比例菜单中的 Free / Canvas / Perspective 走 `L10n.name` 显示（底层 `.tag` 保持英文）。新增译文 13 条（含 `FilterKind.pixelate` 及 `Perspective Crop` / `Warp Layer` 撤销名），工程格式版本仍为 24。
 
+- **2026-12-21（2.0）**：同步上游 2.0（共 6 个提交，`79ef208..cabf6f4`，build 92）。4 个冲突文件（`appcast.xml` 取本仓库；`CompositorApp.swift`、`LayersPanel.swift` 取上游可见滤镜过滤逻辑并保留 `localizedName`；`CommandPaletteTests.swift` 补传 `for: session, filters: .shared` 并保留本地化查找）。
+  上游这轮新增「复古印刷（Retro Print）」滤镜（半调网点、油墨磨损、颗粒与辉光）、为「辉光（Bloom / Glow）」增加亮度阈值并随调整图层保存（**工程格式升至 v25**），并在「设置」新增「滤镜」页允许隐藏菜单中的滤镜（同时保留在 `⌘F` 搜索命令中）。
+  本地化适配要点：`CompositorSettingsView.swift` 的 `FilterSettingsPage` 拆开快捷键说明的两条分支、`column(...)` 标题和 `FilterVisibilityRow` 改用 `L10n.string` / `kind.localizedName`；`CommandPalette.swift` 隐藏滤镜条目改按本地化菜单路径拼接（避免中英混排和刷新重复），同步适配 `FilterMenuTests.swift`；由于上游将设置页标题改为自定义 `SettingsPageTitle`，将 `General` / `Updates` / `Filters` 与 `Retro Print` 一并补入 `curated.json`。新增译文 18 条，同步更新 `docs/project-format.zh-CN.md` 至版本 1–25。
+
 ---
 
 ## 这个 fork 改过上游什么
@@ -506,7 +510,7 @@ dc2ddca  catch the strings the first pass missed
 | About 面板 + 译者署名 | 上游没有这个面板，SwiftUI 也不会自动补 |
 | `README.zh-CN.md` 及配套文档 | 中文版文档 |
 
-**待办**：`docs/project-format.zh-CN.md` 已跟到版本 1–24（代码 `ProjectManifest.current` 也是 24）。
+**待办**：`docs/project-format.zh-CN.md` 已跟到版本 1–25（代码 `ProjectManifest.current` 也是 25）。
 `docs/writing-comp-files.zh-CN.md` 还落后于英文版（PDF 转 PNG、新的调整类型那两段
 已同步过，但整体仍需通读一遍）。
 | `.github/workflows/release.yml` | 自动构建 ad-hoc DMG（上游那份需要 Developer ID 证书） |

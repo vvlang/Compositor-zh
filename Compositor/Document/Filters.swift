@@ -15,6 +15,7 @@ nonisolated enum FilterKind: String, CaseIterable, Sendable {
     case bloomGlow = "Bloom / Glow"
     case pixelate = "Pixelate"
     case dither = "Dither"
+    case retroPrint = "Retro Print"
     case scanlines = "Scanlines"
     case rgbSplit = "RGB Split"
     case lensEffects = "Lens Effects"
@@ -42,7 +43,9 @@ nonisolated enum FilterKind: String, CaseIterable, Sendable {
     }
     /// Filters whose output channels each depend on all three input channels (Camera Raw's color, and the ones that work
     /// from brightness), which a 16-bit layer runs the slower, channel-by-channel way (`DeepLayer.run`).
-    var mixesChannels: Bool { self == .cameraRaw || self == .tonalContrast || self == .scanlines || self == .reduceNoise }
+    var mixesChannels: Bool {
+        self == .cameraRaw || self == .tonalContrast || self == .scanlines || self == .retroPrint || self == .reduceNoise
+    }
     /// For the color adjustments whose channels mix, their color lookup, to apply to a 16-bit layer
     /// (`LayerAdjustment.sixteenBitLookup`); nil for the rest.
     func sixteenBitLookup(_ settings: FilterSettings) -> (cube: Data, dimension: Int)? {
@@ -107,9 +110,10 @@ nonisolated struct FilterSettings: Equatable, Sendable {
     var vignetteRoundness: Double = 100
     var vignetteFeather: Double = 60
     var vignetteHighlights: Double = 25
-    /// Bloom / Glow: strength and blur radius in layer pixels.
+    /// Bloom / Glow: strength, blur radius in layer pixels and the brightness that starts the glow.
     var bloomAmount: Double = 40
     var bloomRadius: Double = 24
+    var bloomThreshold: Double = 0
     /// Sharpen: how much of the detail to add back, 0–300%, and how fine it is, 0.1–20 layer pixels.
     var sharpenAmount: Double = 100
     var sharpenRadius: Double = 1
@@ -149,6 +153,7 @@ nonisolated struct FilterSettings: Equatable, Sendable {
     var blackWhite = BlackWhiteSettings()
     var colorBalance = ColorBalanceSettings()
     var dither = DitherSettings()
+    var retroPrint = RetroPrintSettings()
     var scanlines = ScanlinesSettings()
     /// Pixelate: a block's side, in canvas pixels.
     var pixelSize: Double = 16
@@ -179,12 +184,13 @@ nonisolated struct FilterSettings: Equatable, Sendable {
         result.vignetteFeather = clamp(vignetteFeather, 0...100, 60)
         result.vignetteHighlights = clamp(vignetteHighlights, 0...100, 25)
         result.bloomAmount = clamp(bloomAmount, 0...100, 40)
+        result.bloomRadius = clamp(bloomRadius, 1...150, 24)
+        result.bloomThreshold = clamp(bloomThreshold, 0...100, 0)
         result.sharpenAmount = clamp(sharpenAmount, 0...300, 100)
         result.sharpenRadius = clamp(sharpenRadius, 0.1...20, 1)
         result.reduceNoiseLuminance = clamp(reduceNoiseLuminance, 0...100, 50)
         result.reduceNoiseDetail = clamp(reduceNoiseDetail, 0...100, 50)
         result.reduceNoiseColor = clamp(reduceNoiseColor, 0...100, 50)
-        result.bloomRadius = clamp(bloomRadius, 1...150, 24)
         result.tonalAmount = clamp(tonalAmount, 0...100, 50)
         result.tonalRadius = clamp(tonalRadius, 1...100, 16)
         result.tonalShadows = clamp(tonalShadows, -100...100, 40)
@@ -203,6 +209,7 @@ nonisolated struct FilterSettings: Equatable, Sendable {
         result.gradientMap = gradientMap.normalized
         result.grain = grain.normalized
         result.dither = dither.normalized
+        result.retroPrint = retroPrint.normalized
         result.scanlines = scanlines.normalized
         result.lens = lens.normalized
         result.rimLight = rimLight.normalized
@@ -226,7 +233,7 @@ nonisolated struct FilterJob: @unchecked Sendable {
     let scale: CGFloat
     let selection: SelectionClip?
     let mapping: CGAffineTransform
-    /// Add Noise's random pattern: the same seed gives the same grain.
+    /// One seed for the whole edit so previews and OK give the same grain.
     var seed: UInt32 = 0
     /// Lens Effects' measure, in this image's pixels: the whole document's longer side, when the image is only part of
     /// it. Nil: the image's own.
@@ -256,6 +263,65 @@ nonisolated struct FilterJob: @unchecked Sendable {
 }
 
 nonisolated enum PixelFilter {
+    /// The filter and the live adjustment layer use the same light sources and falloff.
+    static func bloom(_ image: CIImage, radius: CGFloat, amount: Double, threshold: Double) -> CIImage {
+        guard amount > 0 else { return image }
+        let extent = image.extent, intensity = amount / 50
+        guard threshold > 0 else {
+            return image.applyingFilter("CIBloom", parameters: [
+                kCIInputRadiusKey: radius, kCIInputIntensityKey: intensity
+            ]).cropped(to: extent)
+        }
+
+        // Fade in over ten percentage points above the cutoff. At 100% keep white and HDR lights.
+        let cutoff = min(0.999, threshold / 100), gain = 1 / min(0.1, 1 - cutoff)
+        let luminance = CIVector(x: 0.2126 * gain, y: 0.7152 * gain, z: 0.0722 * gain, w: 0)
+        let bias = -cutoff * gain
+        let mask = image.settingAlphaOne(in: extent).applyingFilter("CIColorMatrix", parameters: [
+            "inputRVector": luminance, "inputGVector": luminance, "inputBVector": luminance,
+            "inputBiasVector": CIVector(x: bias, y: bias, z: bias, w: 0)
+        ]).applyingFilter("CIColorClamp")
+
+        // Mask the sources before blurring so a light can still spill onto a dark neighbor. Fill the
+        // excluded part of each blur with the original pixel, keeping even a faint halo over midtones.
+        let lights = image.applyingFilter("CIBlendWithMask", parameters: [
+            kCIInputBackgroundImageKey: CIImage.empty(), kCIInputMaskImageKey: mask
+        ]).applyingGaussianBlur(sigma: radius)
+        let coverage = mask.applyingGaussianBlur(sigma: radius).settingAlphaOne(in: extent)
+        let kept = CIImage.empty().applyingFilter("CIBlendWithMask", parameters: [
+            kCIInputBackgroundImageKey: image, kCIInputMaskImageKey: coverage
+        ])
+        let spread = lights.applyingFilter("CIAdditionCompositing", parameters: [kCIInputBackgroundImageKey: kept])
+            .applyingFilter("CIMaximumCompositing", parameters: [kCIInputBackgroundImageKey: image])
+        // Amount goes up to twice the spread. A constant CIColor would clip it at one.
+        let strength = CIImage.black.applyingFilter("CIColorMatrix", parameters: [
+            "inputBiasVector": CIVector(x: intensity, y: intensity, z: intensity, w: 0)
+        ])
+        let result = spread.applyingFilter("CIBlendWithMask", parameters: [
+            kCIInputBackgroundImageKey: image, kCIInputMaskImageKey: strength
+        ]).cropped(to: extent)
+        // A strong halo can fill a transparent gap. Cap its coverage without clipping HDR light.
+        guard intensity > 1 else { return result }
+        return result.applyingFilter("CIColorClamp", parameters: [
+            "inputMinComponents": CIVector(x: -65504, y: -65504, z: -65504, w: 0),
+            "inputMaxComponents": CIVector(x: 65504, y: 65504, z: 65504, w: 1)
+        ])
+    }
+
+    /// Blur the light at a fraction of its size, then add it back within the layer's original alpha.
+    static func addGlow(to result: CGContext, from source: CIImage, sigma: Double, amount: Double) throws {
+        let shrink = max(1, (sigma / 4).rounded(.down))
+        let blurred = source.clampedToExtent()
+            .transformed(by: CGAffineTransform(scaleX: 1 / shrink, y: 1 / shrink))
+            .applyingGaussianBlur(sigma: sigma / shrink)
+            .transformed(by: CGAffineTransform(scaleX: shrink, y: shrink))
+            .cropped(to: source.extent)
+        let bloom = try BrushRaster.copy(try PixelAdjust.render(blurred, width: result.width, height: result.height, isMask: false))
+        guard let pixels = result.data, let light = bloom.data, bloom.bytesPerRow == result.bytesPerRow else { throw ExportError.render }
+        dither_glow(pixels.assumingMemoryBound(to: UInt8.self), light.assumingMemoryBound(to: UInt8.self),
+                    result.width, result.height, result.bytesPerRow, Float(amount))
+    }
+
     /// `image` cropped to the pixels that are actually there, with the transform that keeps them in place: a blur
     /// is given generous room to spread, and whatever it leaves empty is cut away again.
     static func trimmed(_ image: CGImage, placed: LayerTransform) throws -> (image: CGImage, transform: LayerTransform) {
@@ -365,6 +431,7 @@ nonisolated enum PixelFilter {
         // Grain sits in layer pixels; the job's seed gives each application its own pattern.
         case .grain: image = try settings.grain.apply(job.image, unitsPerPixel: 1 / job.scale, seed: job.seed)
         case .dither: image = try settings.dither.apply(job.image)
+        case .retroPrint: image = try settings.retroPrint.apply(job.image, seed: job.seed)
         case .scanlines: image = try settings.scanlines.apply(job.image)
         case .pixelate:
             // The canvas's grid in this image's pixels: its corner, and a canvas pixel's width here.
@@ -449,11 +516,9 @@ nonisolated enum PixelFilter {
             guard let result = context.makeImage() else { throw ExportError.render }
             image = result
         case .bloomGlow:
-            let bloomed = edges.applyingFilter("CIBloom", parameters: [
-                kCIInputRadiusKey: settings.bloomRadius * job.scale,
-                kCIInputIntensityKey: settings.bloomAmount / 50,
-            ])
-            image = try render(bloomed.cropped(to: extent), job: job)
+            let bloomed = bloom(edges, radius: settings.bloomRadius * job.scale, amount: settings.bloomAmount,
+                                threshold: settings.bloomThreshold)
+            image = try render(bloomed, job: job)
         case .tonalContrast:
             let blurred = edges.applyingGaussianBlur(sigma: settings.tonalRadius * job.scale)
             let base = try PixelAdjust.render(blurred.cropped(to: extent), width: width, height: height, isMask: false)
@@ -771,11 +836,11 @@ final class FilterEdit {
     private static func prepared(kind: FilterKind, from source: CGImage, placed: LayerTransform) throws
         -> (mapping: CGAffineTransform, previewSource: CGImage, previewScale: CGFloat, previewMapping: CGAffineTransform) {
         let mapping = BrushRaster.pixelToDocument(placed, width: source.width, height: source.height)
-        // Camera Raw keeps native detail throughout slider drags. Noise, grain, dither and scanlines also need
-        // full-size pixels: made on a smaller copy they would look coarser once enlarged. Pixelate's blocks would land
-        // a pixel or so off the ones OK makes.
-        let factor = [.cameraRaw, .addNoise, .grain, .dither, .scanlines, .pixelate, .contentAwareFill, .removeBackground].contains(kind)
-            ? 1 : min(1, previewLimit / CGFloat(max(source.width, source.height)))
+        // Camera Raw keeps native detail throughout slider drags. Pixel patterns need full-size previews
+        // so their spacing and placement match what OK makes.
+        let fullSize: [FilterKind] = [.cameraRaw, .addNoise, .grain, .dither, .retroPrint, .scanlines,
+                                      .pixelate, .contentAwareFill, .removeBackground]
+        let factor = fullSize.contains(kind) ? 1 : min(1, previewLimit / CGFloat(max(source.width, source.height)))
         guard factor < 1 else { return (mapping, source, 1, mapping) }
         let w = max(1, Int(CGFloat(source.width) * factor)), h = max(1, Int(CGFloat(source.height) * factor))
         let context = try BrushRaster.context(width: w, height: h, mask: false)
@@ -843,11 +908,17 @@ extension EditorSession {
     var canContentAwareFill: Bool {
         canAdjustColors && !isMaskSelected && selection?.isEmpty == false && filterEdit == nil && hueSaturation == nil
     }
+    func canBeginFilter(_ kind: FilterKind) -> Bool {
+        if kind == .contentAwareFill { return canContentAwareFill }
+        return hueSaturation == nil && (kind == .vignette ? canVignette : canAdjustColors)
+    }
     /// `repeating` is Last Filter: the settings go on as they are, without a preview or the panel.
     func beginFilter(_ kind: FilterKind, repeating: Bool = false) {
-        if kind == .contentAwareFill && !canContentAwareFill { return }
+        guard canBeginFilter(kind) else {
+            if kind != .contentAwareFill { NSSound.beep() }
+            return
+        }
         MouseGesture.watch()
-        guard filterEdit == nil, hueSaturation == nil, kind == .vignette ? canVignette : canAdjustColors else { NSSound.beep(); return }
         if gradientEdit != nil {
             Task { await commitGradient(); beginFilter(kind) }
             return
@@ -939,10 +1010,10 @@ extension EditorSession {
         } catch { brushError = error.localizedDescription }
     }
 
-    /// Filter › Last Filter (⌘F): the last filter applied, again, with the same settings and no panel, as in Photoshop.
+    /// Filter › Last Filter (⌃⌘F): the last filter applied, again, with the same settings and no panel, as in Photoshop.
     var canRepeatLastFilter: Bool {
-        guard let lastFilter, filterEdit == nil, hueSaturation == nil else { return false }
-        return lastFilter == .vignette ? canVignette : canAdjustColors
+        guard let lastFilter else { return false }
+        return canBeginFilter(lastFilter)
     }
     func repeatLastFilter() async {
         guard let kind = lastFilter, canRepeatLastFilter else { NSSound.beep(); return }
@@ -1138,6 +1209,7 @@ extension EditorSession {
                 (edit.settings.tonalShadows == 0 && edit.settings.tonalMidtones == 0 && edit.settings.tonalHighlights == 0)))
             || (edit.kind == .exposure && edit.settings.exposure == ExposureSettings())
             || (edit.kind == .grain && edit.settings.grain.amount == 0)
+            || (edit.kind == .retroPrint && edit.settings.retroPrint.isIdentity)
             || (edit.kind == .cameraRaw && rendered.cameraRaw.isIdentity) { cancelFilter(); return }
         edit.committing = true
         edit.previewTask?.cancel()

@@ -452,6 +452,17 @@
         }
       }
     },
+    "Add flecks and fine scratches where the ink has worn away": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在油墨磨损处添加细小斑点与划痕"
+          }
+        }
+      }
+    },
     "Add layer effect": {
       "extractionState": "manual",
       "localizations": {
@@ -2476,6 +2487,17 @@
         }
       }
     },
+    "Color Separation": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分色偏移"
+          }
+        }
+      }
+    },
     "Color Smoothness": {
       "extractionState": "manual",
       "localizations": {
@@ -3752,6 +3774,17 @@
         }
       }
     },
+    "Distress": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磨损"
+          }
+        }
+      }
+    },
     "Distribute": {
       "extractionState": "manual",
       "localizations": {
@@ -3891,6 +3924,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "圆点"
+          }
+        }
+      }
+    },
+    "Dot Size": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网点大小"
           }
         }
       }
@@ -4929,6 +4973,28 @@
         }
       }
     },
+    "Filter & Adjustment Layer": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滤镜与调整图层"
+          }
+        }
+      }
+    },
+    "Filter Only": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅滤镜"
+          }
+        }
+      }
+    },
     "Filter the layer list": {
       "extractionState": "manual",
       "localizations": {
@@ -4936,6 +5002,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "筛选图层列表"
+          }
+        }
+      }
+    },
+    "Filters": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滤镜"
           }
         }
       }
@@ -4958,6 +5035,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在寻找主体…"
+          }
+        }
+      }
+    },
+    "Fine colored grain, strongest in the midtones": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "细腻的彩色颗粒，中间调处最明显"
           }
         }
       }
@@ -5805,6 +5893,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "六边形"
+          }
+        }
+      }
+    },
+    "Hidden filters are still available in Search Commands (%@).": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏的滤镜仍可在「搜索命令」(%@) 中使用。"
+          }
+        }
+      }
+    },
+    "Hidden filters are still available in Search Commands.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏的滤镜仍可在「搜索命令」中使用。"
           }
         }
       }
@@ -6817,6 +6927,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "字距增大 10"
+          }
+        }
+      }
+    },
+    "Ink": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "油墨"
           }
         }
       }
@@ -9065,6 +9186,17 @@
         }
       }
     },
+    "Offset the printing plates to give dots and edges colored fringes": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "错开各色印版，使网点和边缘产生彩色镶边"
+          }
+        }
+      }
+    },
     "Once": {
       "extractionState": "manual",
       "localizations": {
@@ -10363,6 +10495,17 @@
         }
       }
     },
+    "Raise the threshold to make only the brightest areas cast a glow": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提高阈值，使只有最亮的区域产生辉光"
+          }
+        }
+      }
+    },
     "Range": {
       "extractionState": "manual",
       "localizations": {
@@ -10953,6 +11096,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "结果：%@ × %@ 像素"
+          }
+        }
+      }
+    },
+    "Retro Print": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复古印刷"
           }
         }
       }
@@ -11848,6 +12002,17 @@
         }
       }
     },
+    "Show %@ in menus": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在菜单中显示 %@"
+          }
+        }
+      }
+    },
     "Show %@ in the preview": {
       "extractionState": "extracted",
       "localizations": {
@@ -12299,6 +12464,17 @@
         }
       }
     },
+    "Spacing of the diagonal halftone dots in layer pixels": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "斜向半调网点的间距（以图层像素计）"
+          }
+        }
+      }
+    },
     "Split each copy's red and blue apart, as glass does; 0 keeps the copies crisp": {
       "extractionState": "manual",
       "localizations": {
@@ -12361,6 +12537,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "扩散"
+          }
+        }
+      }
+    },
+    "Spread light from bright areas beneath the printed texture": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让亮部光线在印刷纹理下方柔和扩散"
           }
         }
       }
@@ -12471,6 +12658,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "强度"
+          }
+        }
+      }
+    },
+    "Strength of the halftone, deep shadows and warm paper highlights": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半调网点、深沉阴影与暖色纸面高光的强度"
           }
         }
       }
