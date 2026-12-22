@@ -156,14 +156,16 @@ jobs:
   # 换 Linux 跑，形状检查还在，目录一致性那一步会直接报错。
   localization:
     name: localization
-    runs-on: macos-26
+    # 只跑脚本 + xcstringstool，不启动 app，所以用 macos-15 + Xcode 26.3 避开
+    # macos-26 的排队；unit/screenshots 要在 macOS 26 宿主上运行，仍留原地。
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Select Xcode 26.6
-        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+      - name: Select Xcode 26.3
+        run: sudo xcode-select -s /Applications/Xcode_26.3.app
 
       - name: Audit localization
         run: bash scripts/audit-localization.sh
