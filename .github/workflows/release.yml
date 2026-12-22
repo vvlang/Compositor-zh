@@ -39,11 +39,11 @@ permissions:
 
 jobs:
   dmg:
-    name: build and publish DMG
-    # 只编译打包、不运行 app，所以用更好抢的 macos-15 + Xcode 26.3：26.6 需要
-    # macOS 26.2+ 宿主，macos-15 镜像最高预装 26.3，其 26.2 SDK ≥ deployment
-    # target 26.0，编译够用。unit/screenshots 要运行 app，仍留在 macos-26。
-    runs-on: macos-15
+    name: build and publish DMG
+    # 只编译打包、不运行 app，所以用更好抢的 macos-15 + Xcode 26.3：26.6 需要
+    # macOS 26.2+ 宿主，macos-15 镜像最高预装 26.3，其 26.2 SDK ≥ deployment
+    # target 26.0，编译够用。unit/screenshots 要运行 app，仍留在 macos-26。
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - name: Checkout
