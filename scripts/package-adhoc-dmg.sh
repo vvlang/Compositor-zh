@@ -40,6 +40,11 @@ xcodebuild -project "$PROJECT_DIR/$APP.xcodeproj" -scheme "$APP" \
 
 APP_PATH="$WORK/DerivedData/Build/Products/Release/$APP.app"
 
+# ad-hoc 重签会去掉 App Sandbox；Sparkle 官方建议非沙盒应用禁用
+# SUEnableInstallerLauncherService，避免走多余的 Installer.xpc 跳转。
+# 只改构建产物里的 Info.plist，不动仓库里的 Config/Info.plist，免得以后合并上游冲突。
+/usr/libexec/PlistBuddy -c "Delete :SUEnableInstallerLauncherService" "$APP_PATH/Contents/Info.plist" 2>/dev/null || true
+
 echo "==> Re-signing deep ad-hoc (strip hardened runtime so Sparkle loads)"
 codesign --force --deep --sign - "$APP_PATH"
 codesign --verify --deep --strict "$APP_PATH"
