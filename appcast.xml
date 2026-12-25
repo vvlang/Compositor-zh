@@ -4,12 +4,12 @@
     <title>Compositor 中文版</title>
     <item>
       <title>Version 2.2</title>
-      <pubDate>Fri, 25 Dec 2026 01:54:11 +0000</pubDate>
+      <pubDate>Fri, 25 Dec 2026 02:11:14 +0000</pubDate>
       <sparkle:version>95</sparkle:version>
       <sparkle:shortVersionString>2.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
       <link>https://github.com/vvlang/Compositor-zh/releases/tag/v2.2</link>
-      <enclosure url="https://github.com/vvlang/Compositor-zh/releases/download/v2.2/Compositor-2.2.dmg" sparkle:edSignature="uGoQ08ekrJ1QwZ7Y0KCp5DaZNjJ2La2oX0Ee1PxVfepE9nNTWTZJzEvgzVShzZAQhxWWWS6NZqjUF4KzFfL4Cg==" length="13034548" type="application/octet-stream"/>
+      <enclosure url="https://github.com/vvlang/Compositor-zh/releases/download/v2.2/Compositor-2.2.dmg" sparkle:edSignature="KmBUS/uTIQyblYMHC9Zco6sKo6awLRBAaeVaET2h+J3t0cqNKw/CCfSvl5FZKQaTayBmsIzFDPuUZoMHtudZCA==" length="13505073" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
