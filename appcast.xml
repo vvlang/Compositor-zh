@@ -3,13 +3,13 @@
   <channel>
     <title>Compositor 中文版</title>
     <item>
-      <title>Version 2.0</title>
-      <pubDate>Tue, 22 Dec 2026 01:06:28 +0000</pubDate>
-      <sparkle:version>92</sparkle:version>
-      <sparkle:shortVersionString>2.0</sparkle:shortVersionString>
+      <title>Version 2.2</title>
+      <pubDate>Fri, 25 Dec 2026 01:54:11 +0000</pubDate>
+      <sparkle:version>95</sparkle:version>
+      <sparkle:shortVersionString>2.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <link>https://github.com/vvlang/Compositor-zh/releases/tag/v2.0</link>
-      <enclosure url="https://github.com/vvlang/Compositor-zh/releases/download/v2.0/Compositor-2.0.dmg" sparkle:edSignature="aPRGzfnLMhbsmEsZhKNAu9mgQPkEJ0AoCfJ7KxFfq7gXpO+Am73fq6UPPhGuD5obOmXqRY1siZUClpBV72rODA==" length="12898547" type="application/octet-stream"/>
+      <link>https://github.com/vvlang/Compositor-zh/releases/tag/v2.2</link>
+      <enclosure url="https://github.com/vvlang/Compositor-zh/releases/download/v2.2/Compositor-2.2.dmg" sparkle:edSignature="uGoQ08ekrJ1QwZ7Y0KCp5DaZNjJ2La2oX0Ee1PxVfepE9nNTWTZJzEvgzVShzZAQhxWWWS6NZqjUF4KzFfL4Cg==" length="13034548" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
