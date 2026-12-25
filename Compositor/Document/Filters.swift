@@ -41,8 +41,8 @@ nonisolated enum FilterKind: String, CaseIterable, Sendable {
         self == .gaussianBlur || self == .motionBlur || self == .progressiveBlur || self == .bloomGlow || self == .lensEffects
             || self == .sharpen || self == .rimLight || self == .volumetricLight
     }
-    /// Filters whose output channels each depend on all three input channels (Camera Raw's color, and the ones that work
-    /// from brightness), which a 16-bit layer runs the slower, channel-by-channel way (`DeepLayer.run`).
+    /// Filters whose output channels each depend on all three input channels (Camera Raw with Geometry, and the ones that
+    /// work from brightness), which a 16-bit layer runs the slower, channel-by-channel way (`DeepLayer.run`).
     var mixesChannels: Bool {
         self == .cameraRaw || self == .tonalContrast || self == .scanlines || self == .retroPrint || self == .reduceNoise
     }
@@ -243,6 +243,9 @@ nonisolated struct FilterJob: @unchecked Sendable {
     var canvas: CGRect? = nil
     /// The image's sides at the canvas's edge, which Gaussian and Motion Blur carry on past instead of fading.
     var canvasSides: LayerSides = []
+    /// For an adjustment layer, the part of `image` within the canvas, when it isn't all of it: `canvasSides` are this
+    /// part's, and nothing past them is blurred in.
+    var canvasPart: CGRect? = nil
     /// Canvas-space origin used by live adjustment layers so partial redraws keep one noise field.
     var noiseOrigin: CGPoint = .zero
     /// A 16-bit layer's pixels, for a filter that works in Core Image (`FilterKind.runsAtSixteenBits`): rendered at 16 bits.
@@ -417,7 +420,12 @@ nonisolated enum PixelFilter {
         let extent = CGRect(x: 0, y: 0, width: width, height: height)
         // Not clamped: a blur softens the layer's edges and spreads into the room made for it, rather than
         // smearing the border outwards and stopping at it.
-        let edges = CIImage(cgImage: job.image)
+        var edges = CIImage(cgImage: job.image), area = extent
+        if let part = job.canvasPart {
+            // Rows count down from the top; Core Image's y points up.
+            area = CGRect(x: part.minX, y: CGFloat(height) - part.maxY, width: part.width, height: part.height)
+            edges = edges.cropped(to: area)
+        }
         let image: CGImage
         switch job.kind {
         case .curves: image = try settings.curves.apply(job.image)
@@ -427,7 +435,8 @@ nonisolated enum PixelFilter {
         case .colorBalance: image = try settings.colorBalance.apply(job.image)
         case .cameraRaw: image = try settings.cameraRaw.apply(job.image, clipping: job.cameraRawClipping, scale: job.scale, seed: job.seed,
                                                                 visualizePointColor: job.visualizesPointColor, sharpenMask: job.showsSharpenMask,
-                                                                brightness: job.cameraRawBrightness, usesGPU: job.cameraRawUsesGPU)
+                                                                brightness: job.cameraRawBrightness, usesGPU: job.cameraRawUsesGPU,
+                                                                sixteenBit: job.sixteenBit)
         // Grain sits in layer pixels; the job's seed gives each application its own pattern.
         case .grain: image = try settings.grain.apply(job.image, unitsPerPixel: 1 / job.scale, seed: job.seed)
         case .dither: image = try settings.dither.apply(job.image)
@@ -443,7 +452,7 @@ nonisolated enum PixelFilter {
         case .contentAwareFill:
             image = try ContentFill.run(job)
         case .gaussianBlur:
-            let source = settings.preserveTransparency ? edges : extending(edges, past: job.canvasSides, of: extent)
+            let source = settings.preserveTransparency ? edges : extending(edges, past: job.canvasSides, of: area)
             var blurred = source.applyingGaussianBlur(sigma: settings.radius * job.scale)
             if settings.preserveTransparency {
                 // Each color from the layer's own pixels: dividing by the blurred alpha takes out the pull of the
@@ -456,7 +465,7 @@ nonisolated enum PixelFilter {
             }
             image = try render(blurred.cropped(to: extent), job: job)
         case .progressiveBlur:
-            image = try render(progressivelyBlurred(edges, job: job, settings: settings, extent: extent).cropped(to: extent), job: job)
+            image = try render(progressivelyBlurred(edges, job: job, settings: settings, extent: extent, area: area).cropped(to: extent), job: job)
         case .rgbSplit: image = try rgbSplit(job, settings: settings)
         case .lensEffects:
             let side = job.lensSide ?? CGFloat(max(job.image.width, job.image.height))
@@ -471,7 +480,7 @@ nonisolated enum PixelFilter {
                                                         light: CGPoint(x: pixel.x, y: Double(height) - pixel.y)), job: job)
         case .motionBlur:
             // Core Image's y axis points up, so its counterclockwise angle matches Photoshop's.
-            let streaked = extending(edges, past: job.canvasSides, of: extent).applyingFilter("CIMotionBlur", parameters: [
+            let streaked = extending(edges, past: job.canvasSides, of: area).applyingFilter("CIMotionBlur", parameters: [
                 kCIInputRadiusKey: settings.distance * job.scale * motionRadiusPerPixel,
                 kCIInputAngleKey: settings.angle * .pi / 180,
             ])
@@ -502,7 +511,7 @@ nonisolated enum PixelFilter {
         case .sharpen:
             // An unsharp mask: the difference from a blur of `sharpenRadius` added back, `sharpenAmount` percent of it.
             // Edge pixels carry on past the canvas's sides, so the picture's border doesn't darken.
-            let sharpened = extending(edges, past: job.canvasSides, of: extent).applyingFilter("CIUnsharpMask", parameters: [
+            let sharpened = extending(edges, past: job.canvasSides, of: area).applyingFilter("CIUnsharpMask", parameters: [
                 kCIInputRadiusKey: settings.sharpenRadius * job.scale,
                 kCIInputIntensityKey: settings.sharpenAmount / 100,
             ])
@@ -575,7 +584,7 @@ nonisolated enum PixelFilter {
     /// Progressive Blur: sharp at the start of its line, blurring to the full amount at the end (or, radial, outwards from
     /// the start to the circle through the end), by a mask Core Image blurs through. Past the canvas's edge the layer's
     /// edge pixels carry on, as Gaussian Blur's do.
-    static func progressivelyBlurred(_ edges: CIImage, job: FilterJob, settings: FilterSettings, extent: CGRect) -> CIImage {
+    static func progressivelyBlurred(_ edges: CIImage, job: FilterJob, settings: FilterSettings, extent: CGRect, area: CGRect) -> CIImage {
         // The line in the image's pixels, then in Core Image's, whose y axis points up.
         let toPixels = job.mapping.inverted()
         func point(_ document: CGPoint) -> CGPoint {
@@ -598,7 +607,7 @@ nonisolated enum PixelFilter {
             : CIFilter(name: "CILinearGradient", parameters: [
                 "inputPoint0": CIVector(cgPoint: start), "inputPoint1": CIVector(cgPoint: end),
                 "inputColor0": share(from), "inputColor1": share(to)])!.outputImage!
-        return extending(edges, past: job.canvasSides, of: extent).applyingFilter("CIMaskedVariableBlur", parameters: [
+        return extending(edges, past: job.canvasSides, of: area).applyingFilter("CIMaskedVariableBlur", parameters: [
             "inputMask": mask, kCIInputRadiusKey: strongest * job.scale,
         ])
     }
@@ -1274,7 +1283,7 @@ extension EditorSession {
                 if let deep {
                     let input = try deepGrid.map { try DeepLayer.padded(deep, to: $0.size, inside: $0.inside) } ?? deep
                     var result: CGImage
-                    if job.kind.runsAtSixteenBits {
+                    if job.kind.runsAtSixteenBits || (job.kind == .cameraRaw && job.settings.cameraRaw.runsAtSixteenBits) {
                         var run = job
                         run.image = input
                         run.sixteenBit = true

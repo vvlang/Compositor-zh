@@ -353,6 +353,17 @@
         }
       }
     },
+    "About %@": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约 %@"
+          }
+        }
+      }
+    },
     "About Compositor": {
       "extractionState": "manual",
       "localizations": {
@@ -833,6 +844,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "数量"
+          }
+        }
+      }
+    },
+    "An estimate: plain footage takes less, busy footage can take more": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "估算大小：简单画面占用更少，复杂画面可能更大"
           }
         }
       }
@@ -6013,7 +6035,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "上限"
+            "value": "高"
           }
         }
       }
@@ -7916,7 +7938,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "下限"
+            "value": "低"
           }
         }
       }
@@ -7983,6 +8005,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "明度"
+          }
+        }
+      }
+    },
+    "MOV export supports up to 8,192 pixels per side. Export a smaller size.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MOV 导出单边最高支持 8,192 像素。请调小尺寸后再导出。"
           }
         }
       }
@@ -8262,6 +8295,17 @@
         }
       }
     },
+    "Medium": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中"
+          }
+        }
+      }
+    },
     "Medium Blue": {
       "extractionState": "manual",
       "localizations": {
@@ -8280,6 +8324,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "中等对比"
+          }
+        }
+      }
+    },
+    "Medium and Low make a smaller file at the same size in pixels": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持像素尺寸不变，选择“中”或“低”可生成更小的文件"
           }
         }
       }
@@ -9963,6 +10018,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "播放动画预览。"
+          }
+        }
+      }
+    },
+    "Plays the longest movie layer, with its sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放最长的影片图层并保留音频"
           }
         }
       }
@@ -13098,6 +13164,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "每行字符的高度"
+          }
+        }
+      }
+    },
+    "The movie for “%@” can’t be found. Right-click its timeline to relink it, then export again.": {
+      "extractionState": "extracted",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到“%@”对应的影片文件。请右键点击其时间轴重新链接后再导出。"
           }
         }
       }

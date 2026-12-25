@@ -498,6 +498,10 @@ dc2ddca  catch the strings the first pass missed
   上游这轮新增「复古印刷（Retro Print）」滤镜（半调网点、油墨磨损、颗粒与辉光）、为「辉光（Bloom / Glow）」增加亮度阈值并随调整图层保存（**工程格式升至 v25**），并在「设置」新增「滤镜」页允许隐藏菜单中的滤镜（同时保留在 `⌘F` 搜索命令中）。
   本地化适配要点：`CompositorSettingsView.swift` 的 `FilterSettingsPage` 拆开快捷键说明的两条分支、`column(...)` 标题和 `FilterVisibilityRow` 改用 `L10n.string` / `kind.localizedName`；`CommandPalette.swift` 隐藏滤镜条目改按本地化菜单路径拼接（避免中英混排和刷新重复），同步适配 `FilterMenuTests.swift`；由于上游将设置页标题改为自定义 `SettingsPageTitle`，将 `General` / `Updates` / `Filters` 与 `Retro Print` 一并补入 `curated.json`。新增译文 18 条，同步更新 `docs/project-format.zh-CN.md` 至版本 1–25。
 
+- **2026-12-25（2.2）**：同步上游 2.1 / 2.1.1 / 2.2（共 19 个提交，`cabf6f4..17e0b7f`，build 95）。4 个冲突文件（`appcast.xml` 取本仓库；`ContentView.swift` 采纳上游拆出的 `EditorStatusBar` / `EditorTimelines` / `NavigatorCorner` / `EffectsEditingWatcher` 并将本地化 `toolHint` 迁入 `EditorStatusBar`；`ExportAsSheet.swift` 在 `L10n.text` 分支中补入 `.mov` 说明；`TransformInspector.swift` 同时保留上游 `layerID` 与本分支 `label: String.LocalizationValue` + `id`）。
+  上游这轮大幅优化了编辑/保存/打开/复制性能与大文档历史步数、16 位图层 Camera Raw 单遍直通、无卡顿 RAW 导入、跨工程复制图层保持相对画布中心位置、拖拽图片居中放置、打开工程首帧居中、影片图层在复制/裁剪/画布尺寸/图像尺寸下保留影片属性、模糊调整图层保持实心画布边缘，并在「导出为…」中新增带音频的 **MOV 影片导出**。
+  本地化适配要点：为新增枚举 `MovieQuality` 在 `L10n.swift` 补 `localizedName` 并更新 `ExportAsSheet.swift` 的品质菜单；将 `"About " + ByteCountFormatter...` 拼接改为 `L10n.text("About \(sizeText)")`；为 `MovieExportError` 补 `L10n.string`；将 `High` / `Medium` / `Low` 统一译为「高 / 中 / 低」（兼容色相范围与影片画质两处），`Medium` 补入 `curated.json`。新增译文 7 条（目录总计 1325/1325），工程格式版本仍为 25；同步更新 `README.zh-CN.md`。
+
 ---
 
 ## 这个 fork 改过上游什么

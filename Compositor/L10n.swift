@@ -253,3 +253,8 @@ extension ChannelPack.Channel {
 extension CompositorAppearance {
     var localizedName: String { L10n.name(rawValue) }
 }
+
+// 导出影片画质（高/中/低）显示时取译文，rawValue 保持英文。
+extension MovieQuality {
+    nonisolated var localizedName: String { L10n.name(rawValue) }
+}
