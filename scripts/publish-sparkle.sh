@@ -75,7 +75,9 @@ gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 \
        --notes "由 GitHub Actions 构建，Sparkle 自动更新见 appcast.xml。"
 
 echo "==> Writing appcast.xml"
-cat > appcast.xml <<XML
+tmp_appcast=$(mktemp)
+trap 'rm -f "$tmp_appcast"' EXIT
+cat > "$tmp_appcast" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
@@ -93,9 +95,25 @@ cat > appcast.xml <<XML
 </rss>
 XML
 
-git add appcast.xml
-git commit -q -m "Publish update feed for $APP $VERSION"
-git push origin main
+# CI 在 tag 触发时处于 detached HEAD（没有本地 main 分支），或者构建期间
+# origin/main 已有新提交，直接 `git push origin main` 会报 src refspec /
+# non-fast-forward，导致 DMG 已覆盖但 appcast.xml 没更新。
+# 先拉取最新的 origin/main 并切过去再写入提交，保证两者始终同步。
+if [[ -n "${CI:-}" ]]; then
+  git config user.name >/dev/null 2>&1 || git config user.name "github-actions[bot]"
+  git config user.email >/dev/null 2>&1 || git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+  git fetch origin main --depth=1
+  git checkout -B main FETCH_HEAD
+fi
+
+cp "$tmp_appcast" appcast.xml
+if ! git diff --quiet -- appcast.xml; then
+  git add appcast.xml
+  git commit -q -m "Publish update feed for $APP $VERSION"
+  git push origin main
+else
+  echo "    appcast.xml 无变化，跳过推送。"
+fi
 
 echo "==> Done. SUFeedURL 应指向:"
 echo "    https://raw.githubusercontent.com/$REPO/main/appcast.xml"
